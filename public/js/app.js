@@ -99,9 +99,9 @@ cv.addEventListener('pointermove',e=>{if(!drag)return;const k=B.W/cv.getBounding
 /* ---------- start ---------- */
 (async()=>{read();setPlay(false);mark();watch();document.body.classList.add('ready');
   const h=location.hash.slice(1);if(filmById(h.replace('film-','')))useFilm(h.replace('film-',''),true);
-  const broken=m=>{note(m);document.querySelectorAll('[data-pick],[data-try]').forEach(b=>b.disabled=true)};
-  if(!gl)return broken('This page needs WebGL 2. Please open it in a recent Chrome, Edge, Safari or Firefox.');
-  try{initGL()}catch(e){console.error(e);return broken('The film engine could not start on this device.')}
+  const broken=m=>{setTimeout(()=>oops('Films cannot play here.',m,'Got it'),0);document.querySelectorAll('[data-pick],[data-try]').forEach(b=>b.disabled=true)};
+  if(!gl)return broken('This browser has its graphics turned off or is too old. Please open the page in a recent Chrome, Edge, Safari or Firefox.');
+  try{initGL()}catch(e){console.error(e);return broken('The film engine could not start on this device. Please try another browser or phone.')}
   resize(pq);await loadSample();P.id=0;
   await Promise.race([Promise.all(['700 40px "Hanken Grotesk"','600 40px "Hanken Grotesk"','400 40px "Hanken Grotesk"','700 40px "JetBrains Mono"','500 40px "JetBrains Mono"','400 40px "Instrument Serif"','italic 400 40px "Instrument Serif"','400 40px Anton'].map(f=>document.fonts.load(f))).catch(()=>{}),new Promise(r=>setTimeout(r,2500))]);
   build();sec=S.len*.12;stale=1;document.fonts.ready.then(()=>stale=3);requestAnimationFrame(tick);if(step>0&&step<4&&!calm)setPlay(true);
