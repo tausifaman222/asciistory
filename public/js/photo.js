@@ -9,7 +9,7 @@ async function loadSample(){const c=await img(SAMPLE),d=await img(SDEPTH),dw=200
   P={src,w:c.width,h:c.height,dw,dh,D:box(D,dw,dh,1),M:box(M,dw,dh,1),face:{x:.485*c.width,y:.405*c.height,w:.43*c.width,h:.40*c.height}}}
 /* ---------- finding people: runs on the visitor's device, nothing is uploaded ---------- */
 let human=null;
-const script=u=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=()=>{s.remove();no(Error('Could not load '+u))};document.head.append(s)});
+const script=u=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;if(SRI[u.split('/').pop()]&&/^https:/.test(u)){s.integrity=SRI[u.split('/').pop()];s.crossOrigin='anonymous'}s.onload=ok;s.onerror=()=>{s.remove();no(Error('Could not load '+u))};document.head.append(s)});
 async function firstOf(list){let err;for(const u of list.filter(Boolean))try{await script(u);return}catch(e){err=e}throw err}
 async function getHuman(){if(human)return human;if(!self.Human)await firstOf(HEAVY.human);
   const off={enabled:false},at=(pkg,f)=>LOCAL?f:`${CDN}@vladmandic/${pkg}/models/${f}`;
