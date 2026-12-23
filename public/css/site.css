@@ -88,6 +88,7 @@ footer{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 
 /* messages when something goes wrong, and the live counter */
+#panel h2:focus{outline:0}
 #oops{position:fixed;z-index:20;left:50%;top:14px;transform:translateX(-50%);width:min(94%,640px);display:flex;align-items:center;gap:18px;padding:14px 14px 14px 22px;border-radius:20px;background:var(--ink);color:#121110;box-shadow:0 10px 40px #000c}#oops p{margin:0;flex:1;color:inherit;font-size:16px;line-height:1.35}#oops button{flex:none;min-height:44px;padding:0 18px;border-radius:22px;background:#121110;color:#fff;font-weight:600}
 #pill{position:fixed;z-index:12;left:20px;bottom:20px;display:flex;align-items:center;gap:9px;min-height:44px;padding:0 17px;border-radius:22px;background:#1a1918f2;box-shadow:0 0 0 1px #ffffff24,0 8px 30px #000a;font-size:15px;font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap}#pill b{font-weight:600;padding-left:10px;border-left:1px solid #ffffff33}#pill b:empty{display:none}
 #pill i{flex:none;width:9px;height:9px;border-radius:50%;background:#4be08a;animation:pulse 2s ease-out infinite}@keyframes pulse{from{box-shadow:0 0 0 0 #4be08a99}to{box-shadow:0 0 0 12px #4be08a00}}

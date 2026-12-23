@@ -9,7 +9,7 @@ const js = [...html.matchAll(/<script src="js\/([^"]+)"/g)].map(m => m[1]);
 for (const f of readdirSync('public/js')) if (!js.includes(f)) bad.push('js/' + f + ' is not loaded by index.html');
 try { new Function(js.map(f => readFileSync('public/js/' + f, 'utf8')).join('\n')); } catch (e) { bad.push('scripts clash: ' + e.message); }
 const films = [...readFileSync('public/js/films.js', 'utf8').matchAll(/^\{id:'([^']+)'/gm)].map(m => m[1]);
-for (const id of films) for (const x of ['mp4', 'jpg']) if (!existsSync(`public/clips/${id}.${x}`)) bad.push(`clips/${id}.${x} is missing: run scripts/make-clips.py ${id}`);
+for (const id of films) for (const x of ['mp4', 'av1.mp4', 'jpg']) if (!existsSync(`public/clips/${id}.${x}`)) bad.push(`clips/${id}.${x} is missing: run scripts/make-clips.py ${id}`);
 const ids = [...html.matchAll(/\sid="([^"]+)"/g)].map(m => m[1]);
 for (const id of ids) if (ids.filter(x => x === id).length > 1) bad.push('id used twice: ' + id);
 if (bad.length) { console.error([...new Set(bad)].join('\n')); process.exit(1); }

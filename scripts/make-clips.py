@@ -20,5 +20,6 @@ with sync_playwright() as p:
                 u = i / (n - 1); t = t0 + (t1 - t0) * u
                 open(f"{d}/{i:03d}.jpg", "wb").write(base64.b64decode(g.evaluate(f"shot({t},1)").split(",")[1]))
             subprocess.run(["ffmpeg", "-v", "error", "-y", "-framerate", "15", "-i", f"{d}/%03d.jpg", "-vf", "scale=240:426:flags=lanczos,hqdn3d=3:3:4:4,format=yuv420p", "-c:v", "libx264", "-preset", "veryslow", "-crf", "33", "-movflags", "+faststart", "-an", f"public/clips/{id}.mp4"], check=True)
+            subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", f"public/clips/{id}.mp4", "-c:v", "libsvtav1", "-preset", "3", "-crf", "57", "-pix_fmt", "yuv420p", "-movflags", "+faststart", "-an", f"public/clips/{id}.av1.mp4"], check=True)
             subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", f"{d}/{int(n*.80):03d}.jpg", "-vf", "scale=240:426:flags=lanczos", "-q:v", "9", f"public/clips/{id}.jpg"], check=True)
         print(id, os.path.getsize(f"public/clips/{id}.mp4") // 1024, "KB")
