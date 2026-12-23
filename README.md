@@ -60,6 +60,8 @@ It gives 300 credits a month, and the site pauses when they run out. A live depl
 | Face finder does not load | The whole photo is used, with a note |
 | Phone resets its graphics | The film pauses and comes back; the words are kept |
 
+The control room is `/stats.html`. Add `?demo` to see it with sample data. The globe points in `public/stats-map.js` come from Natural Earth, which is in the public domain.
+
 The live pill comes from `/api/live` and is refreshed about every 30 seconds.
 
 ## Copyright

@@ -10,7 +10,7 @@ assert.equal(await record(store, { ...a, e: 'hack' }), false); assert.equal(awai
 await record(store, { ip: '4.4.4.4', ua: 'x', e: 'visit', src: '../../<b>evil~x/y', country: 'I~' });
 const old = dayOf(new Date(Date.now() - 3 * 864e5)); m.set(`v/${old}/abc~in~-~phone`, '1'); m.set(`e/${old}/done/ocean~1`, '1'); m.set('l/1/ghost', '1');
 let s = await summary(store, 5); const t = s.days[0];
-assert.equal(t.visitors, 3); assert.equal(t.events.visit, 4); assert.equal(t.made.galaxy, 1); assert.equal(t.sources['linkedin.com'], 1); assert.equal(t.sources.direct, 1); assert.equal(s.online, 3);
+assert.equal(t.visitors, 3); assert.equal(t.events.visit, 4); assert.equal(t.made.galaxy, 1); assert.equal(t.sources['linkedin.com'], 1); assert.equal(t.hours.reduce((x, y) => x + y), 4); assert.equal(s.recent.length, 5); assert.equal(s.recent.find(r => r.name === 'done').film, 'galaxy'); assert.match(s.recent[0].at, /^\d{4}$/); assert.equal(t.sources.direct, 1); assert.equal(s.online, 3);
 assert.equal(s.days[3].visitors, 1); assert.equal(s.days[3].made.ocean, 1); assert.ok(m.has(`sum/${old}`)); assert.ok(!m.has(`v/${old}/abc~in~-~phone`)); assert.ok(!m.has('l/1/ghost'));
 s = await summary(store, 5); assert.equal(s.days[3].visitors, 1); assert.ok(![...m.keys()].join().includes('1.1.1.1'), 'no IP is ever stored');
 const p = await publicCount(store); assert.deepEqual(p, { online: 3, today: 3, unique: 3, films: 2 }); assert.deepEqual(await publicCount(store), p);

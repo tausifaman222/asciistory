@@ -3,3 +3,4 @@ Human (face and background detection): Vladimir Mandic, MIT License. Uses Tensor
 mp4-muxer: Vanilagy, MIT License.
 Hanken Grotesk, JetBrains Mono, Instrument Serif and Anton fonts: SIL Open Font License 1.1.
 Quotes are from works in the public domain.
+World map points: Natural Earth, public domain.

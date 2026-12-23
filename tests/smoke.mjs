@@ -12,4 +12,7 @@ for (const id of ids) {
   const { url, light } = await page.evaluate(id => { const c = MOW.frame(id, 11.5), x = document.createElement('canvas'); x.width = 60; x.height = 106; const g = x.getContext('2d'); g.drawImage(c, 0, 0, 60, 106); const d = g.getImageData(0, 0, 60, 106).data; let lo = 255, hi = 0; for (let i = 0; i < d.length; i += 4) { lo = Math.min(lo, d[i + 1]); hi = Math.max(hi, d[i + 1]); } return { url: c.toDataURL('image/jpeg', .8), light: hi - lo }; }, id);
   writeFileSync(`test-output/${id}.jpg`, Buffer.from(url.split(',')[1], 'base64')); assert.ok(light > 40, `${id} drew an empty frame`);
 }
+await page.click('.bar2 [data-home]'); assert.deepEqual(await page.evaluate("[step,playing,hear,$('done').paused]"), [0, false, false, true], 'going home stops everything');
+await page.click('.hero [data-try]'); await page.waitForTimeout(800); assert.deepEqual(await page.evaluate('[step,P.id,!!photo,!!result]'), [3, 0, false, false], 'a new start is clean');
+await page.goto(`http://localhost:${srv.address().port}/stats.html?demo`); await page.waitForSelector('#room:visible'); await page.waitForTimeout(1500); assert.ok(await page.locator('#log p').count() > 5); await page.screenshot({ path: 'test-output/control-room.png' });
 await b.close(); srv.close(); assert.deepEqual(errors, []); console.log(`OK: page opens and ${ids.length} films draw`);
