@@ -1,7 +1,14 @@
 /* ---------- sound, synthesised to the same timeline ---------- */
-let tune=null,tuneKey='';
-async function score(){const key=film.id+S.len+S.l1.length;if(tune&&tuneKey===key)return tune;const L=+S.len,k=L/20,sr=48000,c=new OfflineAudioContext(2,L*sr,sr),R=rng(11),at=x=>x*k;
-  const comp=c.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=4;const master=c.createGain();master.gain.value=.85;master.gain.setValueAtTime(.85,L-.7);master.gain.linearRampToValueAtTime(0,L-.02);comp.connect(master).connect(c.destination);
+const tunes=new Map();                                 // finished sound for each scene, so only changed scenes are made again
+/* The sound of the whole film. Scenes overlap a little at each cut, the way music does. */
+async function score(){const n=count(),k=1/rate(),L=+S.len,parts=[],keys=[];
+  for(let i=0;i<n;i++){const c=SC[i],last=i===n-1,key=[c.film,k.toFixed(4),c.l1.trim().length,last].join();keys.push(key);if(!tunes.has(key))tunes.set(key,await scoreScene(filmById(c.film),c.l1,k,last));parts.push(tunes.get(key))}
+  for(const q of[...tunes.keys()])if(!keys.includes(q))tunes.delete(q);if(n===1)return parts[0];
+  const o=new AudioBuffer({length:Math.round(L*48000),numberOfChannels:2,sampleRate:48000});let peak=0;
+  for(const j of[0,1]){const d=o.getChannelData(j);parts.forEach((b,i)=>{const p=b.getChannelData(j),q=Math.round(start(i)*48000),m=Math.min(p.length,d.length-q);for(let x=0;x<m;x++)d[q+x]+=p[x]});for(const v of d)peak=Math.max(peak,Math.abs(v))}
+  if(peak>.89)for(const j of[0,1]){const d=o.getChannelData(j),f=.89/peak;for(let i=0;i<d.length;i++)d[i]*=f}return o}
+async function scoreScene(film,l1,k,last){const L=20*k,sr=48000,c=new OfflineAudioContext(2,L*sr,sr),R=rng(11),at=x=>x*k;
+  const comp=c.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=4;const master=c.createGain();master.gain.value=.85;master.gain.setValueAtTime(.85,last?L-.7:at(16.4));master.gain.linearRampToValueAtTime(0,last?L-.02:at(19.6));comp.connect(master).connect(c.destination);
   const ir=c.createBuffer(2,sr*3.2,sr);for(let j=0;j<2;j++){const d=ir.getChannelData(j);let lp=0;for(let i=0;i<d.length;i++){const a=i/d.length;lp+=((R()*2-1)-lp)*(.5-.42*a);d[i]=lp*Math.pow(1-a,3.2)}}const rev=c.createConvolver();rev.buffer=ir;const wet=c.createGain();wet.gain.value=.9;rev.connect(wet).connect(comp);
   const nb=c.createBuffer(1,sr*4,sr),nd=nb.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=R()*2-1;
   const noise=(t,dur,type,f0,f1,q,g0,wetv=.4,shape='rise')=>{const s=c.createBufferSource();s.buffer=nb;s.loop=true;const f=c.createBiquadFilter();f.type=type;f.Q.value=q;f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(f1,t+dur);const v=c.createGain();v.gain.setValueAtTime(.0001,t);if(shape==='rise'){v.gain.exponentialRampToValueAtTime(g0,t+dur*.92);v.gain.linearRampToValueAtTime(0,t+dur)}else{v.gain.linearRampToValueAtTime(g0,t+.002);v.gain.exponentialRampToValueAtTime(.0001,t+dur)}s.connect(f).connect(v).connect(comp);const w=c.createGain();w.gain.value=wetv;v.connect(w).connect(rev);s.start(t,R()*3);s.stop(t+dur+.02)};
@@ -9,12 +16,12 @@ async function score(){const key=film.id+S.len+S.l1.length;if(tune&&tuneKey===ke
   const hit=(t,g0)=>{const o=c.createOscillator(),v=c.createGain();o.frequency.setValueAtTime(95,t);o.frequency.exponentialRampToValueAtTime(34,t+.35);v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(g0,t+.006);v.gain.exponentialRampToValueAtTime(.0001,t+1.9);o.connect(v).connect(comp);const w=c.createGain();w.gain.value=.35;v.connect(w).connect(rev);o.start(t);o.stop(t+2);noise(t,.35,'lowpass',900,90,.7,g0*.35,.8,'hit')};
   const key1=(t,g0)=>{noise(t,.028,'bandpass',1700+R()*1900,900,1.4,g0*(.7+.6*R()),.12,'hit');noise(t+.004,.05,'lowpass',420,160,.8,g0*.9,.05,'hit')};
   /* one arrangement per family of films */
-  const kind=film.snd,H=film.hits,chord=(t,dur,fs,v=1,att=.9)=>fs.forEach((f,i)=>tone(at(t)+i*.05,at(dur),f,[.075,.055,.046,.034,.018][i]*v,att*k,i<2?'triangle':'sine',.95,1600));
+  const kind=film.snd,H=last?film.hits:film.hits.filter(h=>h<16.4),chord=(t,dur,fs,v=1,att=.9)=>fs.forEach((f,i)=>tone(at(t)+i*.05,at(dur),f,[.075,.055,.046,.034,.018][i]*v,att*k,i<2?'triangle':'sine',.95,1600));
   const pluck=(t,f,v)=>{const o=c.createOscillator(),e=c.createGain(),p=c.createStereoPanner();o.type='triangle';o.frequency.value=f;p.pan.value=R()*1.2-.6;e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(v,t+.006);e.gain.exponentialRampToValueAtTime(.0001,t+1.3);o.connect(e).connect(p).connect(comp);const w=c.createGain();w.gain.value=1;p.connect(w).connect(rev);o.start(t);o.stop(t+1.4)};
   const Am=[110,164.81,246.94,329.63,493.88],Fm=[87.31,174.61,220,329.63,523.25],Cm=[65.41,130.81,196,293.66,493.88],Dm=[73.42,146.83,220,349.23,523.25],Em=[82.41,123.47,196,293.66,440];
   const typing=(a,b,n,v)=>{for(let i=0;i<n;i++)key1(at(a+(b-a)*(i+.5)/n)+R()*.02,v*(.8+.4*R()))};
   const [f0,f1]=film.form||[2.8,8.1];
-  if(film.type==='mono'||film.mode===0)typing(film.caps[0][0],film.caps[0][0]+1.4,Math.min(60,Math.max(1,S.l1.trim().length)),.32);
+  if(film.type==='mono'||film.mode===0)typing(film.caps[0][0],film.caps[0][0]+1.4,Math.min(60,Math.max(1,l1.trim().length)),.32);
   if(film.mode===0){for(let u=0;u<1;){key1(at(2.8+u*4.9),.17*(1-u*.5));u+=1/(mix(9,30,u)*4.9*k)*(.7+.6*R())}}
   if(kind==='keys'){typing(f0,f1,Math.floor(150*k),.20);for(let i=0;i<7;i++){const t=at(f0+(f1-f0)*(i+1)/7.2);tone(t,1.2,2637,.035,.004,'sine',.7,6000)}chord(f1,5,Fm,.8);chord(15.2,4.8,Cm,.9,.4)}
   if(kind==='warm'){tone(at(2),at(16),55,.07,2.5*k,'sawtooth',.35,170);chord(f1-.2,4.4,Am);chord(12,4.4,Fm)}
@@ -25,8 +32,8 @@ async function score(){const key=film.id+S.len+S.l1.length;if(tune&&tuneKey===ke
   if(kind==='drums'){const st=60/92;for(let i=0,t=at(film.hits[0]);t<at(16);i++,t+=st){const strong=i%4===0;hit(t,strong?.55:.26);if(i%4===2){noise(t,.22,'bandpass',1900,900,.8,.30,.5,'hit')}noise(t+st/2,.05,'highpass',7000,6000,.7,.08,.1,'hit')}chord(f1,4,Am,.9,.3);chord(12.2,4,Fm,.9,.3)}
   noise(at(f1-2.6),at(2.5),'bandpass',260,3800,1.1,.15,.8);if(film.leave!==3)noise(at((film.go||[16])[0]-.2),at(2),'bandpass',5200,700,.8,.09,1);
   H.forEach((t,i)=>hit(at(t),i===H.length-1?.75:.8));
-  chord(film.title+.1,20-film.title-.1,Cm,1.05,.15);
-  tune=await c.startRendering();
+  if(last)chord(film.title+.1,20-film.title-.1,Cm,1.05,.15);
+  const tune=await c.startRendering();
   let peak=0;for(const j of[0,1])for(const v of tune.getChannelData(j))peak=Math.max(peak,Math.abs(v));const lift=Math.min(1.35,.89/(peak||1));for(const j of[0,1]){const d=tune.getChannelData(j);for(let i=0;i<d.length;i++)d[i]*=lift}
-  tuneKey=key;return tune}
+  return tune}
 

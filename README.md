@@ -38,6 +38,9 @@ Change a file, push to `main`: GitHub checks the code and Netlify puts it live. 
 | Stories and quotes | `public/js/stories.js` |
 | Site name, hashtag | `public/js/config.js` |
 | Page text and look | `public/index.html`, `public/css/site.css` |
+| Long films: scenes, cuts between them | `public/js/scenes.js` |
+| Ready stories for scenes 2 and 3 | `ARC` in `public/js/stories.js` |
+| The moving picture in How it works | `public/js/demo.js` |
 | Finding faces and depth | `public/js/photo.js` |
 | Music | `public/js/sound.js` |
 
@@ -89,3 +92,8 @@ Full text: `PRIVACY.md`.
 Counting uses no cookies. Each internet connection is counted once with a one-way code made from the IP address and your secret key; the address itself, photos and written words are never stored. Keep `GUESTBOOK_INK` the same, because changing it makes everyone count as new. See `netlify/counts.mjs`.
 
 GitHub pauses scheduled workflows in public repositories after 60 days without activity. Any commit, or pressing Enable, starts them again.
+
+## Security
+
+Policy and how to report a weakness: `SECURITY.md`. The last self-assessment: `docs/VAPT.md`. `npm test` repeats its automatic part on every change (`tests/security.mjs`).
+What is stored, where and for how long is listed in `PRIVACY.md`. If you ever store something new, change that list and the page `public/privacy.html` first.

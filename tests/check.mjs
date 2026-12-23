@@ -4,7 +4,7 @@ const html = readFileSync('public/index.html', 'utf8'), bad = [];
 const css = readFileSync('public/css/site.css', 'utf8');
 for (const [, u] of html.matchAll(/(?:src|href|poster|data-src)="([^"#:]+)"/g)) if (!existsSync('public/' + u)) bad.push('missing ' + u);
 for (const [, u] of css.matchAll(/url\(\.\.\/([^)]+)\)/g)) if (!existsSync('public/' + u)) bad.push('missing ' + u);
-for (const f of ['LICENSE', 'PRIVACY.md', 'README.md', 'public/LICENSES.txt', 'public/privacy.html', 'public/404.html', '.github/workflows/ci.yml', '.github/workflows/report.yml', 'netlify/functions/api.mjs', 'netlify/guard.mjs', 'public/robots.txt']) if (!existsSync(f)) bad.push('missing ' + f);
+for (const f of ['LICENSE', 'PRIVACY.md', 'README.md', 'public/LICENSES.txt', 'public/privacy.html', 'public/404.html', '.github/workflows/ci.yml', '.github/workflows/report.yml', 'netlify/functions/api.mjs', 'netlify/guard.mjs', 'public/robots.txt', 'SECURITY.md', 'docs/VAPT.md', 'public/.well-known/security.txt']) if (!existsSync(f)) bad.push('missing ' + f);
 const js = [...html.matchAll(/<script src="js\/([^"]+)"/g)].map(m => m[1]);
 for (const f of readdirSync('public/js')) if (!js.includes(f)) bad.push('js/' + f + ' is not loaded by index.html');
 try { new Function(js.map(f => readFileSync('public/js/' + f, 'utf8')).join('\n')); } catch (e) { bad.push('scripts clash: ' + e.message); }

@@ -29,6 +29,13 @@ void main(){
     else if(mode==11){float k=floor(T*9.),o=(h1(rw*91.+k)-.5)*vw*2.6*step(.42,h1(rw*17.+k*1.3));A=vec3(home.x+o,home.y,0.);tb=.22+1.6*step(.90,h1(rw*7.+k));q=h1(floor(home.y/cell.y/3.));P.x+=o*amp;P.z+=o*amp*.4;}
     else if(mode==14){float i=floor(rnd.z*3.),R=vw*(1.02+.17*i),a=(home.z*11.+i/3.)*TAU+T*(.62-.15*i),tl=.30-.24*i;A=vec3(cos(a)*R,sin(a)*R*.16+(rnd.y-.5)*16.,sin(a)*R);A.xy=mat2(cos(tl),sin(tl),-sin(tl),cos(tl))*A.xy;A.y+=vh*.05;tb=(.30+.9*smoothstep(-R,R,A.z))*mix(1.,A.z<0.?smoothstep(.50,.72,abs(A.x)/vw):1.,smoothstep(.2,.9,form));if(rnd.w<.14)q=99.;}
     else if(mode==15){float b=floor((home.y+4000.)/(cell.y*7.)),g=mod(b,2.)*2.-1.;A=vec3(home.x+g*vw*4.2,home.y,P.z);tb=1.;q=h1(b*3.3);}
+    else if(mode==16){float y=home.y*1.3,st=floor(rnd.x*2.)*3.14159,R=vw*.52;if(rnd.w<.26){y=floor(y/62.)*62.;float a=y/vh*3.4+T*.9,f2=rnd.y*2.-1.;A=vec3(cos(a)*R*f2,y+(rnd.z-.5)*7.,sin(a)*R*f2);tb=.20+.35*smoothstep(-R,R,A.z);}else{float a=y/vh*3.4+T*.9+st;A=vec3(cos(a)*R,y,sin(a)*R)+(rnd.yzw-.5)*30.;tb=.14+1.25*smoothstep(-R*.8,R,A.z);}q=.5-home.y/ext.y;}
+    else if(mode==17){float i=floor(rnd.x*9.),tt=T*.42+h1(i*5.3)*3.,k=floor(tt),f2=fract(tt);vec3 C=vec3((h1(i*3.1+k*1.7)-.5)*vw*1.7,-(h1(i*7.7+k*2.3)-.22)*vh*.95,(h1(i+k)-.5)*300.);
+      if(f2<.26){float r=f2/.26,tr=rnd.w*.16*r;A=vec3(C.x+(rnd.y-.5)*9.,mix(vh*1.15,C.y,1.-pow(1.-max(r-tr,0.),2.)),C.z);tb=.9*(1.-rnd.w);small=.5;}
+      else{float r=(f2-.26)/.74;vec3 u=normalize(rnd.yzw-.5+1e-4);A=C+u*vw*(.36+.40*h1(i*2.9+k))*(1.-exp(-r*5.5))*mix(.82,1.,h1(rnd.y*91.));A.y+=r*r*150.;tb=2.3*pow(1.-r,1.7)*(.65+.35*sin(T*22.+rnd.w*90.));small=.75;}q=rnd.z;}
+    else if(mode==18){float w=cell.x*7.,b=floor(home.x*1.22/w),r=h1(b*1.31+2.),H2=vh*(.30+.95*r*r+.12*sin(b*1.9))*smoothstep(0.,1.,T*.42-r*.35),v=home.y/ext.y+.5;A=vec3(home.x*1.22,vh*1.02-v*H2,(h1(b*2.7)-.5)*620.);
+      float lit2=step(.60,h1(floor(v*26.)*1.7+floor(home.x*1.22/w*3.)*.9+b*9.1+floor(T*.22+r*3.)));tb=.13+1.10*lit2;if(rnd.w<.05){A=vec3((rnd.x-.5)*vw*4.,-vh*(.1+rnd.y),-300.);tb=.5+.5*sin(T*2.+rnd.z*50.);small=.6;}q=.75*r+.25*rnd.x;}
+    else if(mode==19){float a=rnd.x*TAU,s2=sin((2.*a-3.14159)/24.),f2=pow(rnd.y,.36),r=(exp(sin(a))-2.*cos(4.*a)+s2*s2*s2*s2*s2)*f2,X=cos(a)*r*1.35,fl=.08+.80*(.5+.5*sin(T*4.6-abs(X)*.16));A=vec3(X*cos(fl),-sin(a)*r+.55,abs(X)*sin(fl))*vw*.30;A.xy=mat2(.97,.24,-.24,.97)*A.xy;A.xy+=vec3(sin(T*.8)*30.,sin(T*1.7)*34.,0.).xy;tb=(.16+1.15*pow(f2,7.)+.55*step(.86,sin(f2*21.)))*(.55+.45*cos(fl));q=rnd.w;}
     float e=clamp(form*(1.+s)-q*s,0.,1.),k=mode==15?1.-pow(1.-e,4.):e*e*e*(e*(e*6.-15.)+10.);
     p=mix(A,P,k);d=mode==15?1.:k;front=mode==15?0.:k*(1.-k)*1.3;
     if(mode!=15&&mode!=11)p+=sin(k*3.14159)*vec3(rnd.y-.5,rnd.z-.5,.35)*150.;
@@ -96,7 +103,7 @@ function resize(q){const [W,H]=S.shape.split('x').map(Number),w=Math.round(W*q/2
 
 /* ---------- letters ---------- */
 const MONO='"JetBrains Mono",Consolas,Menlo,monospace',SANS='"Hanken Grotesk",system-ui,sans-serif',SERIF='"Instrument Serif",Georgia,serif',CAPS='Anton,Impact,sans-serif';
-const FACE={sans:[700,SANS,600],mono:[700,MONO,500],serif:[400,SERIF,'italic 400'],caps:[400,CAPS,400]},titleText=()=>film.type==='caps'?S.name.trim().toUpperCase():S.name.trim();
+const FACE={sans:[700,SANS,600],mono:[700,MONO,500],serif:[400,SERIF,'italic 400'],caps:[400,CAPS,400]},titleText=()=>on<count()-1?'':film.type==='caps'?S.name.trim().toUpperCase():S.name.trim();
 function rng(s){return()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 let aim,colr,nr;const split=x=>self.Intl?.Segmenter?[...new Intl.Segmenter().segment(x)].map(y=>y.segment):[...x];
 function titleLayout(x,W,H){const [tw,tf]=FACE[film.type],words=titleText().split(/\s+/).filter(Boolean);if(!words.length)return null;const wide=W>H,maxw=W*(wide?.62:.84);x.font=`${tw} 100px ${tf}`;

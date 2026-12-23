@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ASCII Story</title>
-<meta name="claude:search" content="A free browser tool that turns one photo and a few written lines into a cinematic vertical film. Letters from the person's own words build a 3D portrait. It has 16 film styles such as Galaxy, Ocean, Heartbeat, Digital Rain and Typewriter, story starters, famous quotes, and sharing for Reels, LinkedIn and WhatsApp. Black cinema look with a wall of moving portraits. Also called a typographic portrait or ASCII video maker.">
-<meta name="description" content="Turn one photo and your own words into a cinematic film. 16 styles. Free, private and made in your browser.">
-<meta property="og:type" content="website"><meta property="og:title" content="ASCII Story: your face, built from your own words"><meta property="og:description" content="Turn one photo and a few lines into a cinematic film. 16 styles. Free, no sign-up."><meta property="og:url" content="__SITE_URL__/"><meta property="og:image" content="__SITE_URL__/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<meta name="claude:search" content="A free browser tool that turns one photo and a few written lines into a cinematic vertical film. Letters from the person's own words build a 3D portrait. It has 20 film styles such as Galaxy, Ocean, Fireworks, City Lights and Typewriter, films from 15 seconds to one minute, story starters, famous quotes, and sharing for Reels, LinkedIn and WhatsApp. Black cinema look with a wall of moving portraits. Also called a typographic portrait or ASCII video maker.">
+<meta name="description" content="Turn one photo and your own words into a cinematic film. 20 styles. Free, private and made in your browser.">
+<meta property="og:type" content="website"><meta property="og:title" content="ASCII Story: your face, built from your own words"><meta property="og:description" content="Turn one photo and a few lines into a cinematic film. 20 styles. Free, no sign-up."><meta property="og:url" content="__SITE_URL__/"><meta property="og:image" content="__SITE_URL__/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0a0a0b">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ff6a4d'/%3E%3Cpath fill-rule='evenodd' d='M5.500 25 13.300 7h5.400L26.500 25h-4.700l-1.500-3.800h-8.600L10.200 25zM13.200 17.400h5.600L16 10.600z' fill='%23140604'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="css/site.css"></head><body>
@@ -21,19 +21,24 @@ setTimeout(function(){if(!(window.MOW&&MOW.ready)&&document.getElementById('oops
 <div id="pillbox" role="dialog" aria-label="Live visitors" hidden><p id="phello"></p><dl><div><dt>Here right now</dt><dd id="d0"></dd></div><div><dt>Visitors today</dt><dd id="d1"></dd></div><div><dt>Unique visitors so far</dt><dd id="d2"></dd></div><div><dt>Films made</dt><dd id="d3"></dd></div></dl><p class="tiny">Real numbers. Each internet connection counts once. No cookies.</p></div>
 
 <div id="home">
-<header class="top"><b class="logo">ASCII Story</b><nav><a href="#styles">Styles</a><a href="#how">How it works</a></nav><button class="small" data-pick>Make my film</button></header>
+<header class="top"><button class="logo" data-home aria-label="ASCII Story, back to the top">ASCII Story</button><nav><a href="#how">How it works</a><a href="#styles">Styles</a><a href="#longer">Longer films</a><a href="#private">Privacy</a></nav><button class="small" data-pick>Make my film</button></header>
 <section class="hero"><div class="say"><h1>Your face, built from your own words</h1>
-<p>Add one photo and a few lines. Get a 20 second film of you, ready for Reels, LinkedIn or WhatsApp.</p>
+<p>Add one photo and a few lines. Get a film of you, from 15 seconds to a full minute, ready for Reels, LinkedIn or WhatsApp.</p>
 <button class="big" data-pick>Choose a photo</button><button class="ghost" data-try="3">Try it without a photo</button><button class="ghost" id="back" hidden>Continue my last film</button>
-<p class="trust">Free. No sign-up. Your photo never leaves your device.</p></div>
+<p class="trust">Free. No sign-up. Your photo never leaves your device. <a href="#how">See how it works</a></p></div>
 <div class="wall" aria-hidden="true"><div><video muted loop playsinline preload="none" poster="clips/heart.jpg" data-src="clips/heart.mp4"></video><video muted loop playsinline preload="none" poster="clips/rain.jpg" data-src="clips/rain.mp4"></video><video muted loop playsinline preload="none" poster="clips/ember.jpg" data-src="clips/ember.mp4"></video></div><div><video muted loop playsinline preload="none" poster="clips/novel.jpg" data-src="clips/novel.mp4"></video><video muted loop playsinline preload="none" poster="clips/typewriter.jpg" data-src="clips/typewriter.mp4"></video><video muted loop playsinline preload="none" poster="clips/glitch.jpg" data-src="clips/glitch.mp4"></video></div><div><video muted loop playsinline preload="none" poster="clips/ocean.jpg" data-src="clips/ocean.mp4"></video><video muted loop playsinline preload="none" poster="clips/galaxy.jpg" data-src="clips/galaxy.mp4"></video><video muted loop playsinline preload="none" poster="clips/globe.jpg" data-src="clips/globe.mp4"></video></div></div></section>
 
-<section class="how" id="how"><h2>One photo in, one film out</h2><div class="flow">
-<figure><img id="howpic" alt="A portrait photo"><figcaption><b>Add a photo</b>A selfie, a full-body shot or a group. We find the face.</figcaption></figure>
-<figure><div class="lines"><i>They only see where I am now.</i><i>Nobody saw the nights it took.</i><i>But every one of them made me.</i></div><figcaption><b>Say something true</b>Write four lines, pick a story, or borrow a famous quote.</figcaption></figure>
-<figure><video muted loop playsinline preload="none" poster="clips/bang.jpg" data-src="clips/bang.mp4" aria-hidden="true"></video><figcaption><b>Take your film</b>With captions and sound. Save it or share it straight away.</figcaption></figure></div></section>
+<section class="how" id="how"><h2>How it works</h2><p>Three steps. Most people finish in a few minutes.</p>
+<div class="demo"><div class="do"><button data-demo aria-pressed="true"><b>1. Add a photo</b><span>A selfie, a full-body shot or a group. Your browser finds the face by itself.</span></button>
+<button data-demo aria-pressed="false"><b>2. Say something true</b><span>Write a few lines, pick a ready story, or borrow a famous quote.</span></button>
+<button data-demo aria-pressed="false"><b>3. Take your film</b><span>Your words become your portrait, with captions and sound. Save it or share it.</span></button>
+<div class="act"><button class="big" data-pick>Choose a photo</button><button class="ghost" id="demohold">Pause</button></div></div>
+<canvas id="demo" width="540" height="820" role="img" aria-label="A short demonstration: a face is found in a photo, lines are typed, and the letters fly together to form the face"></canvas></div></section>
 
-<section id="styles"><h2>16 ways to tell it</h2><p>Tap one to start with it. You can switch any time.</p><div class="cards" id="gallery"></div></section>
+<section id="styles"><h2>20 ways to tell it</h2><p>Tap one to start with it. You can switch any time.</p><div class="cards" id="gallery"></div></section>
+
+<section class="longer" id="longer"><div><h2>Twenty seconds, or a full minute</h2><p>A longer film is made of scenes, joined with a soft dissolve. Each scene has its own words and style, and its own photo if you want one. Pick a story and all the scenes are written for you, so you only change what you like.</p><button class="alt" data-long>Make a one minute film</button></div>
+<div class="strip" aria-hidden="true"><figure><video muted loop playsinline preload="none" poster="clips/tunnel.jpg" data-src="clips/tunnel.mp4"></video><figcaption><i>There was a year I do not post about.</i></figcaption></figure><figure><video muted loop playsinline preload="none" poster="clips/ocean.jpg" data-src="clips/ocean.mp4"></video><figcaption><i>Then someone asked if I was okay.</i></figcaption></figure><figure><video muted loop playsinline preload="none" poster="clips/city.jpg" data-src="clips/city.mp4"></video><figcaption><i>I am still walking.</i></figcaption></figure><div class="head"></div></div></section>
 
 <section class="uses" id="uses"><h2>What will you make?</h2>
 <button data-use="newjob"><b>The LinkedIn post people stop for</b><span>Announce a new job with your own face, made from your own journey.</span></button>
@@ -43,51 +48,61 @@ setTimeout(function(){if(!(window.MOW&&MOW.ready)&&document.getElementById('oops
 <button data-use="code"><b>A portrait for people who build</b><span>Paste your real code and let it become you.</span></button>
 <button data-use="newyear"><b>Your year, in one face</b><span>Leave the weight, keep the lessons, press save.</span></button></section>
 
+<section class="private" id="private"><h2>Private by design</h2><p>Your photo and your film are never sent to a server, so there is no copy of them to leak, sell or lose.</p>
+<dl><div><dt>Your photo and film</dt><dd>Stay on your device. Finding your face, drawing and saving all happen in your browser. Nothing is uploaded.</dd></div>
+<div><dt>Your words</dt><dd>Saved only in this browser, so you can carry on later. They are never sent to me. You can clear them here at any time.</dd></div>
+<div><dt>What the site keeps</dt><dd>Anonymous counts such as visits and films made, and a scrambled code per connection that is deleted after about three months. No names, no cookies, no ads.</dd></div>
+<div><dt>How it is protected</dt><dd>Encrypted connection, strict limits on what the page may load, limits against bots, and <a href="https://github.com/tausifaman222/asciistory" target="_blank" rel="noopener">public code</a> that anyone can check.</dd></div></dl>
+<div class="act"><a class="alt" href="privacy.html">Read the full privacy page</a><button class="ghost" data-forget>Clear what this browser saved</button></div></section>
+
 <section class="why"><h2>Why I made this</h2><div><p>This is a hobby project. In December, Claude gifted me some credits, and I wanted to spend them on something people could feel, not one more tool to manage.</p><p>It began as a thought about ASCII portraits. The thought kept growing, and then it came to life.</p><p>There is no company behind it and nothing to sell. If a film makes you smile, or makes someone you love go quiet for a second, that was the purpose.</p><p><b>Thanks for your support.</b><br>Tausif</p></div></section>
 
 <section class="ask"><h2>Good to know</h2>
-<details><summary>Is my photo uploaded anywhere?</summary><p>No. Finding your face, drawing the film and making the video all happen inside your browser. There is no upload button because there is nowhere to upload to.</p></details>
+<details><summary>Is my photo uploaded anywhere?</summary><p>No. Finding your face, drawing the film and making the video all happen inside your browser. There is nowhere to upload to.</p></details>
+<details><summary>How long can my film be?</summary><p>15, 20, 40 or 60 seconds. The longer ones are made of two or three scenes. A one minute film takes about three times as long to save as a short one, because your own device makes it, so keep the page open while it works.</p></details>
 <details><summary>Which photos work best?</summary><p>A clear, front-facing photo in good light. Full-body and group photos work too: we find each face and you choose whose film it is.</p></details>
 <details><summary>What does it cost?</summary><p>Nothing. There is no account, no trial and no watermark across your film. A small credit appears at the end, and you can turn it off.</p></details>
 <details><summary>What if something breaks?</summary><p>It might. This is a hobby project by one person, running on free hosting. If the site is resting, come back a little later. Your words are kept in your browser, so you will not lose them. <a href="https://www.linkedin.com/in/tausif222" target="_blank" rel="noopener">Tell me on LinkedIn</a> and I will look at it.</p></details>
-<details><summary>What do you count?</summary><p>How many people visit and how many films they make, so I know if anyone likes it. To count each connection once, I keep a scrambled code made from your internet address, never the address itself. No cookies, and never your photo or your words.</p></details></section>
+<details><summary>What do you count?</summary><p>How many people visit and how many films they make, so I know if anyone likes it. To count each connection once, I keep a scrambled code made from your internet address, never the address itself, and delete it after about three months. No cookies, and never your photo or your words.</p></details></section>
 
 <section class="last"><h2>What are you made of?</h2><button class="big" data-pick>Choose a photo</button>
 <div class="spread"><span>Know someone who would love this?</span><a data-net="whatsapp" href="#" target="_blank" rel="noopener">WhatsApp</a><a data-net="linkedin" href="#" target="_blank" rel="noopener">LinkedIn</a><a data-net="x" href="#" target="_blank" rel="noopener">X</a><button data-copylink>Copy link</button></div></section>
 </div>
 
 <main id="make" hidden>
+<header class="bar2"><button data-home class="homebtn"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.6 2.400 9.200l1.200 1.400L4.800 9.600V17h3.900v-4.400h2.600V17h3.900V9.600l1.200 1 1.200-1.400z"/></svg>Home</button><b class="logo">ASCII Story</b><span id="where"></span></header>
 <div id="stage"><div id="frame"><canvas id="cv" aria-label="Preview of your film"></canvas><video id="done" playsinline loop controls hidden></video>
-<div id="ctl"><button id="play" aria-label="Play"></button><div id="bar"><div id="head"></div><input type="range" id="pos" min="0" max="1" step="0.001" value="0" aria-label="Position in the film"></div><button id="hear"></button></div>
+<div id="ctl"><button id="play" aria-label="Play"></button><div id="bar"><div id="head"></div><div id="ticks"></div><input type="range" id="pos" min="0" max="1" step="0.001" value="0" aria-label="Position in the film"></div><button id="hear"></button></div>
 <div id="busy" role="status" hidden><span id="busyt"></span><progress id="busyp" max="1"></progress><button id="cancel">Cancel</button></div></div></div>
 <div id="panel">
-<div class="bar2"><button data-home class="logo">ASCII Story</button></div>
-<nav id="steps" aria-label="Steps"><button data-go="1">Photo</button><button data-go="2">Words</button><button data-go="3">Film</button></nav>
+<nav id="steps" aria-label="Steps"><button data-go="1">1. Photo</button><button data-go="2">2. Words</button><button data-go="3">3. Film</button></nav>
+<div id="scenes" role="group" aria-label="Scenes" hidden></div>
 <section id="s1" hidden><h2>Who is this film about?</h2><button class="drop" data-pick><b>Choose a photo</b><span>or drop one here</span></button><button class="ghost wide" data-try="2">Carry on with the sample</button><p class="fine">Selfies, full-body and group photos all work. Nothing is uploaded.</p></section>
-<section id="s2" hidden><div id="who" hidden><div id="faces" role="group" aria-label="Choose a person"></div><div class="seg" id="framing" role="group" aria-label="How much to show"><button data-f="0" aria-pressed="true">Close-up</button><button data-f="1" aria-pressed="false">Full picture</button></div></div>
-<h2>What do you want to say?</h2><div class="chips" id="tpl"></div><h3>Not sure? Borrow a famous line.</h3><div class="chips" id="quotes"></div>
+<section id="s2" hidden><h3>How long is your film?</h3><div class="seg" id="lens" role="group" aria-label="Length"><button data-len="15">15 s</button><button data-len="20">20 s</button><button data-len="40">40 s<small>2 scenes</small></button><button data-len="60">1 min<small>3 scenes</small></button></div>
+<div id="scenepic" hidden><span id="scenepict"></span><button data-pick="scene">Use another photo</button><button id="samepic">Use scene 1 photo</button></div><div id="who" hidden><div id="faces" role="group" aria-label="Choose a person"></div><div class="seg" id="framing" role="group" aria-label="How much to show"><button data-f="0" aria-pressed="true">Close-up</button><button data-f="1" aria-pressed="false">Full picture</button></div></div>
+<h2 id="wordsh" tabindex="-1">What do you want to say?</h2><div class="chips" id="tpl"></div><h3>Not sure? Borrow a famous line.</h3><div class="chips" id="quotes"></div>
 <div class="script"><label><span>Opening</span><textarea id="l1" rows="1" maxlength="70" data-line="0" placeholder="A line that stops people"></textarea></label><label><span>Struggle</span><textarea id="l2" rows="1" maxlength="80" data-line="1" placeholder="What was hard"></textarea></label><label><span>Change</span><textarea id="l3" rows="1" maxlength="80" data-line="2" placeholder="What changed"></textarea></label><label><span>Meaning</span><textarea id="l4" rows="1" maxlength="80" data-line="3" placeholder="What it means now"></textarea></label></div>
 <div class="script"><label><span>Name</span><input id="name" maxlength="28" data-line="4" autocomplete="off" placeholder="Shown at the end"></label><label><span>Tagline</span><input id="role" maxlength="44" data-line="4" placeholder="Optional"></label></div>
 <div class="script"><label class="tall"><span>The words your face is made of</span><textarea id="words" rows="4" maxlength="4000" data-line="5" placeholder="A memory, a letter, a promise, even your code"></textarea></label></div>
-<button class="big" id="go2">Choose a film style</button></section>
+<button class="big" id="go2">Choose a film style</button><button class="ghost wide" data-go="1">Back to photo</button></section>
 <section id="s3" hidden><div class="rowhead"><h2 id="fname">The Novel</h2><button id="dice">Surprise me</button></div><div class="cards" id="films"></div>
 <div class="tints" id="tints" role="radiogroup" aria-label="Colour"></div>
 <div class="shapes" role="radiogroup" aria-label="Shape"><label><input type="radio" name="shape" value="1080x1920" checked><span><i style="width:12px;height:21px"></i>Reel</span></label><label><input type="radio" name="shape" value="1080x1350"><span><i style="width:16px;height:20px"></i>Post</span></label><label><input type="radio" name="shape" value="1920x1080"><span><i style="width:24px;height:14px"></i>Wide</span></label></div>
 <label class="sw">Include music and sound<input type="checkbox" id="snd" role="switch" checked></label>
 <details><summary>Fine-tune</summary>
 <label class="f"><span>Photo size</span><input type="range" id="zoom" min="0.6" max="2" step="0.02" value="1"></label><label class="f"><span>Number of letters</span><input type="range" id="cols" min="80" max="190" step="2" value="140"></label><label class="f"><span>Brightness</span><input type="range" id="exp" min="0.5" max="1.8" step="0.02" value="1"></label><label class="f"><span>Contrast</span><input type="range" id="con" min="0.6" max="1.8" step="0.02" value="1"></label><label class="f"><span>Moving light</span><input type="range" id="light" min="0" max="1" step="0.02" value="0.6"></label>
-<div class="two"><label class="f"><span>Length</span><select id="len"><option value="15">15 seconds</option><option value="20" selected>20 seconds</option><option value="28">28 seconds</option></select></label><label class="f"><span>Smoothness</span><select id="fps"><option value="30" selected>30 fps</option><option value="60">60 fps</option></select></label></div>
+<label class="f"><span>Smoothness, for films up to 20 seconds</span><select id="fps"><option value="30" selected>30 fps</option><option value="60">60 fps</option></select></label>
 <label class="sw">Remove the photo background<input type="checkbox" id="cut" role="switch" checked></label><label class="sw">Small credit at the end<input type="checkbox" id="credit" role="switch" checked></label><button class="ghost wide" id="cover">Save a cover image</button></details>
-<button class="big" id="export">Create my film</button></section>
+<p class="fine" id="long" hidden>Longer films take longer to save. Your device does the work, so keep this page open.</p><button class="big" id="export">Create my film</button><button class="ghost wide" data-go="2">Back to words</button></section>
 <section id="s4" hidden><h2>Your film is ready</h2><p id="size"></p><button class="big" id="share">Share</button><button class="alt" id="save">Save video</button>
 <label class="cap"><span>A caption to go with it</span><textarea id="post" rows="5"></textarea></label>
 <div class="nets"><button id="copy">Copy caption</button><a data-net="linkedin" href="#" target="_blank" rel="noopener">LinkedIn</a><a data-net="whatsapp" href="#" target="_blank" rel="noopener">WhatsApp</a><a data-net="x" href="#" target="_blank" rel="noopener">X</a></div>
-<div class="two"><button class="ghost" id="edit">Try another style</button><button class="ghost" id="fresh">New photo</button></div></section>
-<p id="msg" role="status"></p>
+<div class="two"><button class="ghost" id="edit">Change this film</button><button class="ghost" id="fresh">New photo</button></div><button class="ghost wide" data-home>Back to home</button></section>
+<p id="msg" role="status"></p><button id="undo" class="ghost wide" hidden>Undo</button>
 <p class="fine" id="creditline">Sample head: <a href="http://www.ir-ltd.net/">Lee Perry-Smith</a>, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>, relit and rendered as letters.</p>
 </div></main>
 
-<footer><span>A hobby project, built with love by Tausif</span><a href="https://www.linkedin.com/in/tausif222" target="_blank" rel="noopener">LinkedIn</a><a href="https://geekypmtausif.com" target="_blank" rel="noopener">geekypmtausif.com</a><a href="privacy.html">Privacy and copyright</a></footer>
+<footer><span>A hobby project, built with love by Tausif</span><a href="https://www.linkedin.com/in/tausif222" target="_blank" rel="noopener">LinkedIn</a><a href="https://geekypmtausif.com" target="_blank" rel="noopener">geekypmtausif.com</a><a href="privacy.html">Privacy and copyright</a><a href="https://www.netlify.com" target="_blank" rel="noopener">Powered by Netlify</a></footer>
 
-<script src="js/core.js"></script><script src="js/config.js"></script><script src="js/track.js"></script><script src="js/sample.js"></script><script src="js/stories.js"></script><script src="js/films.js"></script><script src="js/engine.js"></script><script src="js/captions.js"></script><script src="js/photo.js"></script><script src="js/sound.js"></script><script src="js/player.js"></script><script src="js/export.js"></script><script src="js/app.js"></script><script src="js/live.js"></script>
+<script src="js/core.js"></script><script src="js/config.js"></script><script src="js/track.js"></script><script src="js/sample.js"></script><script src="js/stories.js"></script><script src="js/films.js"></script><script src="js/engine.js"></script><script src="js/captions.js"></script><script src="js/photo.js"></script><script src="js/scenes.js"></script><script src="js/sound.js"></script><script src="js/player.js"></script><script src="js/export.js"></script><script src="js/app.js"></script><script src="js/demo.js"></script><script src="js/live.js"></script>
 </body></html>
