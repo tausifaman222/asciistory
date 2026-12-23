@@ -1,0 +1,5 @@
+Sample head: Infinite, 3D Head Scan by Lee Perry-Smith (www.ir-ltd.net, www.triplegangers.com), CC BY 3.0. Relit and rendered as letters.
+Human (face and background detection): Vladimir Mandic, MIT License. Uses TensorFlow.js, Apache License 2.0. Models: Google MediaPipe, Apache License 2.0.
+mp4-muxer: Vanilagy, MIT License.
+Hanken Grotesk, JetBrains Mono, Instrument Serif and Anton fonts: SIL Open Font License 1.1.
+Quotes are from works in the public domain.

@@ -1,0 +1,15 @@
+{
+  "name": "asciistory",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "npx netlify-cli dev",
+    "build": "node scripts/build.mjs",
+    "check": "node tests/check.mjs",
+    "test": "node tests/api.mjs && node tests/smoke.mjs"
+  },
+  "dependencies": { "@netlify/blobs": "^11.1.15" },
+  "devDependencies": { "playwright": "^1.50.0" },
+  "engines": { "node": ">=22" }
+}

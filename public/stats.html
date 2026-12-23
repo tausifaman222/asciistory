@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Live traffic</title>
+<link rel="stylesheet" href="css/site.css">
+<style>
+main{max-width:1080px;margin:auto;padding:28px 20px 60px}.top2{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:30px}.top2 p{margin:0;font-size:15px}
+.now{display:grid;grid-template-columns:1.2fr repeat(5,1fr);gap:0;border-block:1px solid var(--line)}.now div{padding:22px 18px;border-left:1px solid var(--line)}.now div:first-child{border:0;padding-left:0}.now b{display:block;font-size:46px;line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}.now div:first-child b{font-size:84px;color:var(--hot)}.now span{color:var(--soft);font-size:15px}
+section{margin-top:44px}section h2{font-size:24px;margin-bottom:16px}
+#days{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;align-items:end;height:220px}#days div{display:flex;flex-direction:column;justify-content:flex-end;height:100%;text-align:center;font-size:13px;color:var(--soft)}#days i{display:block;background:#5b5754;border-radius:5px 5px 0 0;min-height:2px}#days div:last-child i{background:var(--hot)}#days em{font-style:normal;color:var(--ink)}
+.lists{display:grid;grid-template-columns:repeat(4,1fr);gap:32px}.lists p{display:flex;justify-content:space-between;gap:10px;margin:0;padding:8px 0;border-top:1px solid var(--line);color:var(--ink)}.lists p b{font-variant-numeric:tabular-nums}
+#gate{max-width:420px;margin:12vh auto}#gate input{width:100%;min-height:54px;padding:0 18px;border:1px solid var(--line);border-radius:27px;background:var(--tint);margin:0 0 12px}
+@media(max-width:760px){.now{grid-template-columns:1fr 1fr}.now div:first-child{grid-column:1/-1}.now div{padding:16px 0;border:0}.lists{grid-template-columns:1fr 1fr}#days div:nth-child(odd):not(:last-child) small{visibility:hidden}}
+</style></head><body><main>
+<form id="gate" hidden><h2 style="margin-bottom:12px">Your traffic</h2><p id="why">Enter the STATS_KEY you set in Netlify.</p><input id="key" type="password" autocomplete="current-password" aria-label="Stats key" required><button class="big">Open</button></form>
+<div id="board" hidden><div class="top2"><b class="logo">ASCII Story, live</b><p id="at"></p></div>
+<div class="now"><div><b id="online">0</b><span>on the site now</span></div><div><b id="nu">0</b><span>unique visitors, all time</span></div><div><b id="n0">0</b><span>visitors today</span></div><div><b id="n1">0</b><span>photos added</span></div><div><b id="n2">0</b><span>films made</span></div><div><b id="n3">0</b><span>shares</span></div></div>
+<section><h2>Visitors, last 14 days</h2><div id="days"></div></section>
+<section class="lists"><div><h2>Came from</h2><div id="sources"></div></div><div><h2>Countries</h2><div id="countries"></div></div><div><h2>Styles made</h2><div id="made"></div></div><div><h2>Devices</h2><div id="devices"></div></div></section></div>
+</main><script>
+const $=i=>document.getElementById(i),K='mow-stats-key';let key='';try{key=localStorage.getItem(K)||''}catch{}
+const gate=m=>{$('gate').hidden=false;$('board').hidden=true;if(m)$('why').textContent=m};
+const list=(id,o)=>{$(id).replaceChildren(...Object.entries(o).sort((a,b)=>b[1]-a[1]).slice(0,8).map(([k,v])=>{const p=document.createElement('p'),s=document.createElement('span'),b=document.createElement('b');s.textContent=k==='-'?'unknown':id==='countries'?k.toUpperCase():k;b.textContent=v;p.append(s,b);return p}));if(!$(id).children.length)$(id).textContent='Nothing yet'};
+const sum=(d,f)=>d.reduce((o,x)=>{for(const[k,v]of Object.entries(x[f]||{}))o[k]=(o[k]||0)+v;return o},{});
+async function load(){if(!key)return gate();try{const r=await fetch('/api/stats?days=14',{headers:{Authorization:'Bearer '+key}});if(r.status===401){try{localStorage.removeItem(K)}catch{}return gate('That key did not match. Try again.')}if(!r.ok)return gate((await r.json().catch(()=>({}))).error||'Stats are not available yet.');
+  const s=await r.json(),t=s.days[0],e=t.events;$('gate').hidden=true;$('board').hidden=false;$('online').textContent=s.online;$('nu').textContent=s.unique.toLocaleString();[t.visitors,e.photo||0,e.done||0,e.share||0].forEach((v,i)=>$('n'+i).textContent=v);$('at').textContent='Updated '+new Date(s.at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+  const d=[...s.days].reverse(),m=Math.max(1,...d.map(x=>x.visitors));$('days').replaceChildren(...d.map(x=>{const v=document.createElement('div'),n=document.createElement('em'),i=document.createElement('i'),l=document.createElement('small');n.textContent=x.visitors;i.style.height=x.visitors/m*78+'%';l.textContent=x.day.slice(8)+'/'+x.day.slice(5,7);v.append(n,i,l);return v}));
+  for(const f of['sources','countries','made','devices'])list(f,sum(s.days,f))}catch{$('at').textContent='Offline, trying again'}}
+$('gate').onsubmit=e=>{e.preventDefault();key=$('key').value.trim();try{localStorage.setItem(K,key)}catch{}load()};
+load();setInterval(()=>{if(document.visibilityState==='visible'&&key)load()},30000);
+</script></body></html>

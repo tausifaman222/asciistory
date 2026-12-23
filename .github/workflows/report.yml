@@ -1,0 +1,23 @@
+name: Daily traffic report
+on:
+  schedule:
+    - cron: '11 3 * * *'      # 8:41 am in India
+  workflow_dispatch:           # or press "Run workflow" any time
+permissions: { contents: read }
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node scripts/report.mjs
+        env:
+          SITE_URL: ${{ vars.SITE_URL || 'https://asciistory.netlify.app' }}
+          STATS_KEY: ${{ secrets.STATS_KEY }}
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          NTFY_TOKEN: ${{ secrets.NTFY_TOKEN }}
+          GMAIL_USER: ${{ secrets.GMAIL_USER }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+          REPORT_EMAIL: ${{ secrets.REPORT_EMAIL }}
