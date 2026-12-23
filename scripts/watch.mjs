@@ -1,0 +1,7 @@
+// Hourly look at the live site. If it is down, the run fails and GitHub emails you by itself. ntfy is used too when set.
+const { SITE_URL = 'https://asciistory.netlify.app', NTFY_TOPIC, NTFY_TOKEN, BUSY = '80' } = process.env;
+const tell = async (title, message, priority) => { console.log(title, '-', message); if (NTFY_TOPIC) await fetch('https://ntfy.sh/', { method: 'POST', headers: { 'Content-Type': 'application/json', ...(NTFY_TOKEN ? { Authorization: `Bearer ${NTFY_TOKEN}` } : {}) }, body: JSON.stringify({ topic: NTFY_TOPIC, title, message, priority, click: `${SITE_URL}/stats.html` }) }).catch(e => console.log('ntfy:', e.message)); };
+const look = async () => { try { const r = await fetch(SITE_URL, { signal: AbortSignal.timeout(20000) }), t = await r.text(); return r.ok && !/Site not available/i.test(t) ? '' : `answered ${r.status}`; } catch (e) { return e.message; } };
+let bad = await look(); if (bad) { await new Promise(r => setTimeout(r, 30000)); bad = await look(); }
+if (bad) { await tell('ASCII Story is down', `The site ${bad}. Check your credits and deploys in Netlify.`, 5); process.exit(1); }
+try { const { online, today } = await (await fetch(`${SITE_URL}/api/live`, { signal: AbortSignal.timeout(20000) })).json(); console.log('Up.', online, 'here now,', today, 'today'); if (online >= +BUSY) await tell('ASCII Story is very busy', `${online} people right now, ${today} today. Great news or a bot: look at the control room.`, 4); } catch (e) { console.log('Up. The counter did not answer:', e.message); }

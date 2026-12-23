@@ -49,6 +49,20 @@ After adding a film, make its preview clip with `python3 scripts/make-clips.py f
 
 It gives 300 credits a month, and the site pauses when they run out. A live deploy costs 15 and each GB of traffic 20, so group your changes and use previews. The heavy face models come from the free jsDelivr CDN to keep traffic small. Watch usage in Netlify during a viral week.
 
+## Protection against bots and floods
+
+No outside tool and no cost. In order:
+
+1. **Netlify** stops large network attacks by itself, on every plan.
+2. **Whole site limit** (`netlify.toml`): 600 files a minute per address.
+3. **Counter limit** (`netlify/functions/api.mjs`): 60 requests a minute per address. The free plan allows two such rules, and these are the two.
+4. **Bouncer** (`netlify/guard.mjs`): only real browsers on our own page are counted, and one server copy stops writing after 600 events a minute.
+5. **Nothing heavy to steal**: the 4 MB face finder is not on Netlify at all, pages load one script file, and `robots.txt` asks crawlers to skip the rest.
+6. **Hourly check** (`.github/workflows/watch.yml`): if the site is down, the run fails and GitHub emails you. It also uses ntfy when that is set up.
+
+Under attack: Netlify, Project configuration, Access & security, Firewall traffic rules, block the address or country. It needs no deploy. Turned-away bots are shown in the control room.
+The limit of all this: a big attack from thousands of addresses can still use up the monthly credits. Netlify then pauses the site until the next month; it does not send a bill.
+
 ## When something breaks
 
 | What happens | What visitors see |

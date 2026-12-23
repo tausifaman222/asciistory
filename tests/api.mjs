@@ -6,13 +6,21 @@ const store = { set: async (k, v, o = {}) => { if (o.onlyIfNew && m.has(k) || o.
 const a = { ip: '1.1.1.1', ua: 'iPhone Mobile', country: 'IN', src: 'linkedin.com' }, b = { ip: '2.2.2.2', ua: 'Windows', country: 'US', src: '' };
 assert.equal(await record(store, { ...a, e: 'visit' }), 1); assert.equal(await record(store, { ...a, ua: 'another browser', e: 'visit' }), 1); assert.equal(await record(store, { ...b, e: 'visit' }), 2);
 await record(store, { ...a, e: 'style', film: 'galaxy' }); await record(store, { ...a, e: 'done', film: 'galaxy' }); await record(store, { ...b, e: 'live' });
-assert.equal(await record(store, { ...a, e: 'hack' }), false); assert.equal(await record(store, { ip: '3', ua: 'Googlebot', e: 'visit' }), false);
+assert.equal(await record(store, { ...a, e: 'hack' }), false);
 await record(store, { ip: '4.4.4.4', ua: 'x', e: 'visit', src: '../../<b>evil~x/y', country: 'I~' });
 const old = dayOf(new Date(Date.now() - 3 * 864e5)); m.set(`v/${old}/abc~in~-~phone`, '1'); m.set(`e/${old}/done/ocean~1`, '1'); m.set('l/1/ghost', '1');
 let s = await summary(store, 5); const t = s.days[0];
-assert.equal(t.visitors, 3); assert.equal(t.events.visit, 4); assert.equal(t.made.galaxy, 1); assert.equal(t.sources['linkedin.com'], 1); assert.equal(t.hours.reduce((x, y) => x + y), 4); assert.equal(s.recent.length, 5); assert.equal(s.recent.find(r => r.name === 'done').film, 'galaxy'); assert.match(s.recent[0].at, /^\d{4}$/); assert.equal(t.sources.direct, 1); assert.equal(s.online, 3);
+assert.equal(t.visitors, 3); assert.equal(t.events.visit, 3); assert.equal(t.made.galaxy, 1); assert.equal(t.sources['linkedin.com'], 1); assert.equal(t.hours.reduce((x, y) => x + y), 3); assert.equal(s.recent.length, 4); assert.equal(s.recent.find(r => r.name === 'done').film, 'galaxy'); assert.match(s.recent[0].at, /^\d{4}$/); assert.equal(t.sources.direct, 1); assert.equal(s.online, 3);
 assert.equal(s.days[3].visitors, 1); assert.equal(s.days[3].made.ocean, 1); assert.ok(m.has(`sum/${old}`)); assert.ok(!m.has(`v/${old}/abc~in~-~phone`)); assert.ok(!m.has('l/1/ghost'));
 s = await summary(store, 5); assert.equal(s.days[3].visitors, 1); assert.ok(![...m.keys()].join().includes('1.1.1.1'), 'no IP is ever stored');
 const p = await publicCount(store); assert.deepEqual(p, { online: 3, today: 3, unique: 3, films: 2 }); assert.deepEqual(await publicCount(store), p);
 const crowd = await Promise.all(Array.from({ length: 8 }, (_, i) => record(store, { ip: '9.9.9.' + i, ua: 'x', e: 'visit' }))); assert.equal(new Set(crowd).size, 8, 'visitors arriving together get different numbers');
-console.log('OK: counting');
+
+// The bouncer: real browsers pass, bots and other sites do not.
+const { flooded, looksReal } = await import('../netlify/guard.mjs'), { FILMS } = await import('../netlify/counts.mjs'), { default: api } = await import('../netlify/functions/api.mjs');
+const chrome = { 'user-agent': 'Mozilla/5.0 (Linux; Android 16) AppleWebKit/537.36 Chrome/143.0 Mobile Safari/537.36', 'accept-language': 'en-IN', origin: 'https://asciistory.netlify.app', 'sec-fetch-site': 'same-origin' }, ask = (h, method = 'POST') => looksReal(new Request('https://asciistory.netlify.app/api/hit', { method, headers: { ...chrome, ...h } }));
+assert.ok(ask({})); for (const bad of [{ 'user-agent': 'python-requests/2.32 (linux; x86_64)' }, { 'user-agent': 'Mozilla/5.0 (compatible; GPTBot/1.2; +https://openai.com/gptbot)' }, { 'user-agent': 'x' }, { origin: 'https://evil.example' }, { origin: '' }, { 'accept-language': '' }, { 'sec-fetch-site': 'cross-site' }]) assert.equal(ask(bad), false, JSON.stringify(bad)); assert.equal(ask({}, 'GET'), false);
+for (let i = 0; i < 600; i++) assert.equal(flooded(600, 1), false); assert.equal(flooded(600, 1), true); assert.equal(flooded(600, 2), false);
+assert.equal((await api(new Request('https://a.b/api/nope'), {})).status, 404); assert.equal((await api(new Request('https://a.b/api/stats'), {})).status, 503);
+const { readFileSync } = await import('node:fs'); assert.deepEqual([...readFileSync('public/js/films.js', 'utf8').matchAll(/^\{id:'([^']+)'/gm)].map(m => m[1]).sort(), [...FILMS].sort(), 'counts.mjs knows every film');
+console.log('OK: counting and bot rules');
