@@ -1,0 +1,6 @@
+node_modules
+dist
+test-output
+.netlify
+.env
+tests/lab2.html
