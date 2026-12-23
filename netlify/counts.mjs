@@ -18,7 +18,7 @@ const minute = (t = Date.now()) => Math.floor(t / 60000);
 export async function record(store, { e, film, src, ip, ua, country }) {
   if (!EVENTS.includes(e)) return false;
   if (/bot|crawl|spider|preview|facebookexternalhit|headless/i.test(ua || '')) return false;
-  const day = dayOf(), who = createHash('sha256').update([process.env.STATS_KEY || 'local', day, ip].join('|')).digest('hex').slice(0, 14);
+  const day = dayOf(), who = createHash('sha256').update([process.env.GUESTBOOK_INK || 'local', day, ip].join('|')).digest('hex').slice(0, 14);
   const jobs = [store.set(`l/${minute()}/${who}`, '1')];
   if (e === 'visit') jobs.push(store.set(`v/${day}/${who}~${clean(country, 2)}~${clean(src)}~${/mobi|android|iphone|ipad/i.test(ua || '') ? 'phone' : 'computer'}`, '1'));
   if (e !== 'live') jobs.push(store.set(`e/${day}/${e}/${clean(film, 16)}~${randomBytes(6).toString('hex')}`, '1'));
@@ -26,7 +26,7 @@ export async function record(store, { e, film, src, ip, ua, country }) {
 }
 /* Gives each new connection the next number, once. The counter only moves if nobody else moved it first. */
 async function visitorNumber(store, ip) {
-  const key = 'u/' + createHash('sha256').update(['u', process.env.STATS_KEY || 'local', ip].join('|')).digest('hex').slice(0, 20), had = +await store.get(key, { type: 'text' });
+  const key = 'u/' + createHash('sha256').update(['u', process.env.GUESTBOOK_INK || 'local', ip].join('|')).digest('hex').slice(0, 20), had = +await store.get(key, { type: 'text' });
   if (had) return had;
   if (!(await store.set(key, '0', { onlyIfNew: true })).modified) return 0;
   for (let i = 0; i < 12; i++) {

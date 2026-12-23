@@ -13,13 +13,13 @@ This is a hobby project by one person. In December, Claude gifted me some credit
 1. **GitHub**: this code sits in a repository called `asciistory`.
 2. **Netlify**: open the existing project `asciistory`, Project configuration, Build and deploy, Link repository, GitHub, `asciistory`, branch `main`. The settings are read from `netlify.toml`.
    From now on do not drag and drop a folder: that skips the live traffic part.
-3. **Traffic key**: in Netlify, Project configuration, Environment variables, add `STATS_KEY` with a long random password, then Deploys, Trigger deploy. Your live page is <https://asciistory.netlify.app/stats.html>.
+3. **Traffic key**: in Netlify, Project configuration, Environment variables, add `GUESTBOOK_INK` with a long random password, then Deploys, Trigger deploy. Your live page is <https://asciistory.netlify.app/stats.html>.
 4. **Daily report**: in GitHub, Settings, Secrets and variables, Actions:
 
 | Where | Name | Value |
 |---|---|---|
 | Variables | `SITE_URL` | only needed if the address changes from `https://asciistory.netlify.app` |
-| Secrets | `STATS_KEY` | the same key as in Netlify |
+| Secrets | `GUESTBOOK_INK` | the same key as in Netlify |
 | Secrets | `NTFY_TOPIC` | a long, hard to guess topic you follow in the ntfy app |
 | Secrets | `GMAIL_USER` | your Gmail address |
 | Secrets | `GMAIL_APP_PASSWORD` | an app password from myaccount.google.com/apppasswords (needs 2-step verification) |
@@ -70,6 +70,6 @@ Copyright 2026 Syed Tausif Ahmed, all rights reserved. See `LICENSE`. Other peop
 
 Full text: `PRIVACY.md`.
 
-Counting uses no cookies. Each internet connection is counted once with a one-way code made from the IP address and your secret key; the address itself, photos and written words are never stored. Keep `STATS_KEY` the same, because changing it makes everyone count as new. See `netlify/counts.mjs`.
+Counting uses no cookies. Each internet connection is counted once with a one-way code made from the IP address and your secret key; the address itself, photos and written words are never stored. Keep `GUESTBOOK_INK` the same, because changing it makes everyone count as new. See `netlify/counts.mjs`.
 
 GitHub pauses scheduled workflows in public repositories after 60 days without activity. Any commit, or pressing Enable, starts them again.
