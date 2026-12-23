@@ -1,13 +1,14 @@
 /* Counting without cookies or personal data.
    Every event is one tiny key, so nothing has to be read back and two visitors can never overwrite each other:
      v/<day>/<visitor>~<country>~<source>~<device>     one per visitor per day (same visitor = same key)
-     e/<day>/<event>/<film>~<hhmm>~<country>~<random>  one per action
+     e/<day>/<event>/<film>~<hhmm>~<country>~<visitor> one per action, at most one a minute per visitor, so nobody can inflate it
+     b/<day>/<hhmm>~<visitor>                          one per minute for each bot turned away
      l/<minute>/<visitor>                              seen in this minute, for "online now"
      u/<connection>                                    one per internet connection, ever. Its value is that visitor's number.
      unique                                            how many connections have visited in total
    <visitor> is a one-way hash of IP + day + a secret, so it changes daily. <connection> is a one-way hash of IP + the secret.
    The IP address itself is never stored. People who share one connection, such as an office, count once. */
-import { createHash, randomBytes } from 'node:crypto';
+import { createHash } from 'node:crypto';
 export const EVENTS = ['visit', 'photo', 'style', 'create', 'done', 'save', 'share', 'live'];
 const TZ = process.env.STATS_TZ || 'Asia/Kolkata';
 export const dayOf = (d = new Date()) => new Intl.DateTimeFormat('en-CA', { timeZone: TZ }).format(d);
@@ -16,13 +17,17 @@ const clock = (d = new Date()) => new Intl.DateTimeFormat('en-GB', { timeZone: T
 const clean = (s, n = 40) => String(s || '').toLowerCase().replace(/[^a-z0-9.-]/g, '').slice(0, n) || '-';
 const minute = (t = Date.now()) => Math.floor(t / 60000);
 
+const visitor = (day, ip) => createHash('sha256').update([process.env.GUESTBOOK_INK || 'local', day, ip].join('|')).digest('hex').slice(0, 14);
+export const FILMS = ['novel', 'galaxy', 'ocean', 'heart', 'rain', 'bang', 'typewriter', 'halo', 'ember', 'glitch', 'wind', 'globe', 'split', 'tunnel', 'stars', 'scan'];
+export const turnedAway = (store, ip) => { const day = dayOf(); return store.set(`b/${day}/${clock()}~${visitor(day, ip).slice(0, 10)}`, '1'); };
+
 export async function record(store, { e, film, src, ip, ua, country }) {
   if (!EVENTS.includes(e)) return false;
-  if (/bot|crawl|spider|preview|facebookexternalhit|headless/i.test(ua || '')) return false;
-  const day = dayOf(), who = createHash('sha256').update([process.env.GUESTBOOK_INK || 'local', day, ip].join('|')).digest('hex').slice(0, 14);
+  if (film && !FILMS.includes(film)) film = '';
+  const day = dayOf(), who = visitor(day, ip);
   const jobs = [store.set(`l/${minute()}/${who}`, '1')];
   if (e === 'visit') jobs.push(store.set(`v/${day}/${who}~${clean(country, 2)}~${clean(src)}~${/mobi|android|iphone|ipad/i.test(ua || '') ? 'phone' : 'computer'}`, '1'));
-  if (e !== 'live') jobs.push(store.set(`e/${day}/${e}/${clean(film, 16)}~${clock()}~${clean(country, 2)}~${randomBytes(6).toString('hex')}`, '1'));
+  if (e !== 'live') jobs.push(store.set(`e/${day}/${e}/${clean(film, 16)}~${clock()}~${clean(country, 2)}~${who.slice(0, 10)}`, '1'));
   const [number] = await Promise.all([e === 'visit' ? visitorNumber(store, ip) : 0, ...jobs]); return number || true;
 }
 /* Gives each new connection the next number, once. The counter only moves if nobody else moved it first. */
@@ -41,11 +46,11 @@ async function visitorNumber(store, ip) {
 const add = (o, k) => { o[k] = (o[k] || 0) + 1; };
 async function countDay(store, day) {
   const out = { day, visitors: 0, events: {}, films: {}, made: {}, countries: {}, sources: {}, devices: {}, hours: Array(24).fill(0) }, seen = new Set(), recent = [];
-  const [v, e] = await Promise.all([store.list({ prefix: `v/${day}/` }), store.list({ prefix: `e/${day}/` })]);
+  const [v, e, b] = await Promise.all(['v', 'e', 'b'].map(k => store.list({ prefix: `${k}/${day}/` }))); out.bots = b.blobs.length;
   for (const { key } of v.blobs) { const [who, country, src, device] = key.split('/')[2].split('~'); if (seen.has(who)) continue; seen.add(who); out.visitors++; add(out.countries, country); add(out.sources, src === '-' ? 'direct' : src); add(out.devices, device); }
   for (const { key } of e.blobs) { const [, , name, rest] = key.split('/'), [film, at, country] = rest.split('~'); add(out.events, name); if (/^\d{4}$/.test(at)) { if (name === 'visit') out.hours[+at.slice(0, 2)]++; if (name !== 'style') recent.push({ at, name, film, country }); } if (name === 'style' && film !== '-') add(out.films, film); if (name === 'done' && film !== '-') add(out.made, film); }
   recent.sort((a, b) => b.at.localeCompare(a.at));
-  return { out, recent: recent.slice(0, 14), keys: [...v.blobs, ...e.blobs].map(b => b.key) };
+  return { out, recent: recent.slice(0, 14), keys: [...v.blobs, ...e.blobs, ...b.blobs].map(b => b.key) };
 }
 /* Finished days are rolled into one small record, and their single keys are removed. */
 export async function summary(store, days = 14) {
