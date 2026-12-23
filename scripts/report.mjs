@@ -1,9 +1,9 @@
 // Daily traffic report. Runs in GitHub Actions and sends to ntfy, email, or both.
 import { spawnSync } from 'node:child_process';
-const { SITE_URL, STATS_KEY, NTFY_TOPIC, NTFY_TOKEN, GMAIL_USER, GMAIL_APP_PASSWORD, REPORT_EMAIL, DRY_RUN } = process.env;
-if (!SITE_URL || !STATS_KEY) { console.log('SITE_URL and STATS_KEY are not set yet, so there is nothing to report. See README, step 4.'); process.exit(0); }
+const { SITE_URL, GUESTBOOK_INK, NTFY_TOPIC, NTFY_TOKEN, GMAIL_USER, GMAIL_APP_PASSWORD, REPORT_EMAIL, DRY_RUN } = process.env;
+if (!SITE_URL || !GUESTBOOK_INK) { console.log('SITE_URL and GUESTBOOK_INK are not set yet, so there is nothing to report. See README, step 4.'); process.exit(0); }
 const site = SITE_URL.replace(/\/$/, '');
-const res = await fetch(`${site}/api/stats?days=14`, { headers: { Authorization: `Bearer ${STATS_KEY}` } });
+const res = await fetch(`${site}/api/stats?days=14`, { headers: { Authorization: `Bearer ${GUESTBOOK_INK}` } });
 if (!res.ok) { console.error('Stats answered', res.status, (await res.text()).slice(0, 200)); process.exit(1); }
 const { days, unique } = await res.json();
 const top = (o, n = 3) => Object.entries(o || {}).sort((a, b) => b[1] - a[1]).slice(0, n).map(([k, v]) => `${k} ${v}`).join(', ') || 'none yet';

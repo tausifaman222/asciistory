@@ -10,7 +10,7 @@ section{margin-top:44px}section h2{font-size:24px;margin-bottom:16px}
 #gate{max-width:420px;margin:12vh auto}#gate input{width:100%;min-height:54px;padding:0 18px;border:1px solid var(--line);border-radius:27px;background:var(--tint);margin:0 0 12px}
 @media(max-width:760px){.now{grid-template-columns:1fr 1fr}.now div:first-child{grid-column:1/-1}.now div{padding:16px 0;border:0}.lists{grid-template-columns:1fr 1fr}#days div:nth-child(odd):not(:last-child) small{visibility:hidden}}
 </style></head><body><main>
-<form id="gate" hidden><h2 style="margin-bottom:12px">Your traffic</h2><p id="why">Enter the STATS_KEY you set in Netlify.</p><input id="key" type="password" autocomplete="current-password" aria-label="Stats key" required><button class="big">Open</button></form>
+<form id="gate" hidden><h2 style="margin-bottom:12px">Your traffic</h2><p id="why">Enter your key.</p><input id="key" type="password" autocomplete="current-password" aria-label="Stats key" required><button class="big">Open</button></form>
 <div id="board" hidden><div class="top2"><b class="logo">ASCII Story, live</b><p id="at"></p></div>
 <div class="now"><div><b id="online">0</b><span>on the site now</span></div><div><b id="nu">0</b><span>unique visitors, all time</span></div><div><b id="n0">0</b><span>visitors today</span></div><div><b id="n1">0</b><span>photos added</span></div><div><b id="n2">0</b><span>films made</span></div><div><b id="n3">0</b><span>shares</span></div></div>
 <section><h2>Visitors, last 14 days</h2><div id="days"></div></section>
