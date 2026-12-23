@@ -1,7 +1,7 @@
 /* Counting without cookies or personal data.
    Every event is one tiny key, so nothing has to be read back and two visitors can never overwrite each other:
      v/<day>/<visitor>~<country>~<source>~<device>     one per visitor per day (same visitor = same key)
-     e/<day>/<event>/<film>~<random>                   one per action
+     e/<day>/<event>/<film>~<hhmm>~<country>~<random>  one per action
      l/<minute>/<visitor>                              seen in this minute, for "online now"
      u/<connection>                                    one per internet connection, ever. Its value is that visitor's number.
      unique                                            how many connections have visited in total
@@ -12,6 +12,7 @@ export const EVENTS = ['visit', 'photo', 'style', 'create', 'done', 'save', 'sha
 const TZ = process.env.STATS_TZ || 'Asia/Kolkata';
 export const dayOf = (d = new Date()) => new Intl.DateTimeFormat('en-CA', { timeZone: TZ }).format(d);
 export const daysBack = (n, from = new Date()) => Array.from({ length: n }, (_, i) => dayOf(new Date(from - i * 864e5)));
+const clock = (d = new Date()) => new Intl.DateTimeFormat('en-GB', { timeZone: TZ, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(d).replace(':', '');
 const clean = (s, n = 40) => String(s || '').toLowerCase().replace(/[^a-z0-9.-]/g, '').slice(0, n) || '-';
 const minute = (t = Date.now()) => Math.floor(t / 60000);
 
@@ -21,7 +22,7 @@ export async function record(store, { e, film, src, ip, ua, country }) {
   const day = dayOf(), who = createHash('sha256').update([process.env.GUESTBOOK_INK || 'local', day, ip].join('|')).digest('hex').slice(0, 14);
   const jobs = [store.set(`l/${minute()}/${who}`, '1')];
   if (e === 'visit') jobs.push(store.set(`v/${day}/${who}~${clean(country, 2)}~${clean(src)}~${/mobi|android|iphone|ipad/i.test(ua || '') ? 'phone' : 'computer'}`, '1'));
-  if (e !== 'live') jobs.push(store.set(`e/${day}/${e}/${clean(film, 16)}~${randomBytes(6).toString('hex')}`, '1'));
+  if (e !== 'live') jobs.push(store.set(`e/${day}/${e}/${clean(film, 16)}~${clock()}~${clean(country, 2)}~${randomBytes(6).toString('hex')}`, '1'));
   const [number] = await Promise.all([e === 'visit' ? visitorNumber(store, ip) : 0, ...jobs]); return number || true;
 }
 /* Gives each new connection the next number, once. The counter only moves if nobody else moved it first. */
@@ -39,19 +40,20 @@ async function visitorNumber(store, ip) {
 }
 const add = (o, k) => { o[k] = (o[k] || 0) + 1; };
 async function countDay(store, day) {
-  const out = { day, visitors: 0, events: {}, films: {}, made: {}, countries: {}, sources: {}, devices: {} }, seen = new Set();
+  const out = { day, visitors: 0, events: {}, films: {}, made: {}, countries: {}, sources: {}, devices: {}, hours: Array(24).fill(0) }, seen = new Set(), recent = [];
   const [v, e] = await Promise.all([store.list({ prefix: `v/${day}/` }), store.list({ prefix: `e/${day}/` })]);
   for (const { key } of v.blobs) { const [who, country, src, device] = key.split('/')[2].split('~'); if (seen.has(who)) continue; seen.add(who); out.visitors++; add(out.countries, country); add(out.sources, src === '-' ? 'direct' : src); add(out.devices, device); }
-  for (const { key } of e.blobs) { const [, , name, rest] = key.split('/'), film = rest.split('~')[0]; add(out.events, name); if (name === 'style' && film !== '-') add(out.films, film); if (name === 'done' && film !== '-') add(out.made, film); }
-  return { out, keys: [...v.blobs, ...e.blobs].map(b => b.key) };
+  for (const { key } of e.blobs) { const [, , name, rest] = key.split('/'), [film, at, country] = rest.split('~'); add(out.events, name); if (/^\d{4}$/.test(at)) { if (name === 'visit') out.hours[+at.slice(0, 2)]++; if (name !== 'style') recent.push({ at, name, film, country }); } if (name === 'style' && film !== '-') add(out.films, film); if (name === 'done' && film !== '-') add(out.made, film); }
+  recent.sort((a, b) => b.at.localeCompare(a.at));
+  return { out, recent: recent.slice(0, 14), keys: [...v.blobs, ...e.blobs].map(b => b.key) };
 }
 /* Finished days are rolled into one small record, and their single keys are removed. */
 export async function summary(store, days = 14) {
-  const list = daysBack(days), today = list[0], result = []; let rolled = false;
+  const list = daysBack(days), today = list[0], result = []; let rolled = false, recent = [];
   for (const day of list) {
     let rec = day === today ? null : await store.get(`sum/${day}`, { type: 'json' });
     if (!rec) {
-      const { out, keys } = await countDay(store, day); rec = out;
+      const { out, keys, recent: r } = await countDay(store, day); rec = out; if (day === today) recent = r;
       if (day !== today && day !== list[1]) { await store.setJSON(`sum/${day}`, rec); for (let i = 0; i < keys.length && i < 2000; i += 50) await Promise.all(keys.slice(i, i + 50).map(k => store.delete(k))); rolled = true; }
     }
     result.push(rec);
@@ -64,7 +66,7 @@ export async function summary(store, days = 14) {
   const now = minute(), live = new Set(), old = [];
   for (const { key } of (await store.list({ prefix: 'l/' })).blobs) { const [, m, who] = key.split('/'); if (+m > now - 5) live.add(who); else if (+m < now - 10) old.push(key); }
   for (let i = 0; i < old.length && i < 1000; i += 50) await Promise.all(old.slice(i, i + 50).map(k => store.delete(k)));
-  return { online: live.size, unique: +await store.get('unique', { type: 'text' }) || 0, days: result, at: new Date().toISOString() };
+  return { online: live.size, unique: +await store.get('unique', { type: 'text' }) || 0, days: result, recent, hour: +clock().slice(0, 2), at: new Date().toISOString() };
 }
 
 /* The three friendly numbers on the homepage. Finished days come from the saved total; only the last two days are counted. */
