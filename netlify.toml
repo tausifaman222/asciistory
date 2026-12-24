@@ -21,7 +21,7 @@
   [redirects.rate_limit]
     action = "rewrite"
     to = "/busy.html"
-    window_limit = 12
+    window_limit = 2400
     window_size = 60
     aggregate_by = ["ip", "domain"]
 
