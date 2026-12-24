@@ -16,6 +16,13 @@ s = await summary(store, 5); assert.equal(s.days[3].visitors, 1); assert.ok(![..
 const p = await publicCount(store); assert.deepEqual(p, { online: 3, today: 3, unique: 3, films: 2 }); assert.deepEqual(await publicCount(store), p);
 const crowd = await Promise.all(Array.from({ length: 8 }, (_, i) => record(store, { ip: '9.9.9.' + i, ua: 'x', e: 'visit' }))); assert.equal(new Set(crowd).size, 8, 'visitors arriving together get different numbers');
 
+// Connection codes are forgotten after about three months, and people who come back keep their number.
+const { forgetOld, monthsBack } = await import('../netlify/counts.mjs');
+assert.deepEqual(monthsBack(3, new Date('2027-01-10T12:00:00Z')), ['2027-01', '2026-12', '2026-11']);
+const mine = [...m.keys()].find(k => k.startsWith('n/') && m.get(k) === '1'), codeOf = mine.split('/')[2]; m.delete(mine); m.set(`u/${codeOf}`, '1');
+assert.equal(await record(store, { ...a, e: 'visit' }), 1, 'an old code keeps its number'); assert.ok(!m.has(`u/${codeOf}`));
+assert.equal(await forgetOld(store), 0); assert.ok(await forgetOld(store, new Date(Date.now() + 200 * 864e5)) >= 11); assert.ok(![...m.keys()].some(k => /^[nu]\//.test(k)));
+
 // The bouncer: real browsers pass, bots and other sites do not.
 const { flooded, looksReal } = await import('../netlify/guard.mjs'), { FILMS } = await import('../netlify/counts.mjs'), { default: api } = await import('../netlify/functions/api.mjs');
 const chrome = { 'user-agent': 'Mozilla/5.0 (Linux; Android 16) AppleWebKit/537.36 Chrome/143.0 Mobile Safari/537.36', 'accept-language': 'en-IN', origin: 'https://asciistory.netlify.app', 'sec-fetch-site': 'same-origin' }, ask = (h, method = 'POST') => looksReal(new Request('https://asciistory.netlify.app/api/hit', { method, headers: { ...chrome, ...h } }));

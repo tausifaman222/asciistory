@@ -7,7 +7,7 @@
     "dev": "npx netlify-cli dev",
     "build": "node scripts/build.mjs",
     "check": "node tests/check.mjs",
-    "test": "node tests/api.mjs && node tests/smoke.mjs"
+    "test": "node tests/api.mjs && node tests/smoke.mjs && node tests/security.mjs"
   },
   "dependencies": { "@netlify/blobs": "^11.1.15" },
   "devDependencies": { "playwright": "^1.50.0" },

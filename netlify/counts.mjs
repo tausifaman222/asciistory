@@ -4,7 +4,7 @@
      e/<day>/<event>/<film>~<hhmm>~<country>~<visitor> one per action, at most one a minute per visitor, so nobody can inflate it
      b/<day>/<hhmm>~<visitor>                          one per minute for each bot turned away
      l/<minute>/<visitor>                              seen in this minute, for "online now"
-     u/<connection>                                    one per internet connection, ever. Its value is that visitor's number.
+     n/<month>/<connection>                            one per internet connection. Its value is that visitor's number. Deleted about three months after the last visit.
      unique                                            how many connections have visited in total
    <visitor> is a one-way hash of IP + day + a secret, so it changes daily. <connection> is a one-way hash of IP + the secret.
    The IP address itself is never stored. People who share one connection, such as an office, count once. */
@@ -18,7 +18,7 @@ const clean = (s, n = 40) => String(s || '').toLowerCase().replace(/[^a-z0-9.-]/
 const minute = (t = Date.now()) => Math.floor(t / 60000);
 
 const visitor = (day, ip) => createHash('sha256').update([process.env.GUESTBOOK_INK || 'local', day, ip].join('|')).digest('hex').slice(0, 14);
-export const FILMS = ['novel', 'galaxy', 'ocean', 'heart', 'rain', 'bang', 'typewriter', 'halo', 'ember', 'glitch', 'wind', 'globe', 'split', 'tunnel', 'stars', 'scan'];
+export const FILMS = ['novel', 'galaxy', 'ocean', 'heart', 'rain', 'bang', 'typewriter', 'halo', 'ember', 'glitch', 'wind', 'globe', 'split', 'tunnel', 'stars', 'scan', 'fireworks', 'city', 'butterfly', 'helix'];
 export const turnedAway = (store, ip) => { const day = dayOf(); return store.set(`b/${day}/${clock()}~${visitor(day, ip).slice(0, 10)}`, '1'); };
 
 export async function record(store, { e, film, src, ip, ua, country }) {
@@ -30,10 +30,21 @@ export async function record(store, { e, film, src, ip, ua, country }) {
   if (e !== 'live') jobs.push(store.set(`e/${day}/${e}/${clean(film, 16)}~${clock()}~${clean(country, 2)}~${who.slice(0, 10)}`, '1'));
   const [number] = await Promise.all([e === 'visit' ? visitorNumber(store, ip) : 0, ...jobs]); return number || true;
 }
+/* Codes are filed by month, and moved to the current month on each visit. A month that has passed out of KEEP is deleted. */
+const KEEP = 3;
+export const monthsBack = (n, from = new Date()) => { const [y, m] = dayOf(from).split('-').map(Number); return Array.from({ length: n }, (_, i) => new Date(Date.UTC(y, m - 1 - i, 1)).toISOString().slice(0, 7)); };
+export async function forgetOld(store, from = new Date()) {
+  const keep = monthsBack(KEEP, from), old = (await store.list({ prefix: 'n/' })).blobs.map(b => b.key).filter(k => !keep.includes(k.split('/')[1]));
+  // Codes from before this rule have no month. They were all made in December 2026.
+  if (keep.at(-1) > '2026-12') old.push(...(await store.list({ prefix: 'u/' })).blobs.map(b => b.key));
+  for (let i = 0; i < old.length && i < 3000; i += 50) await Promise.all(old.slice(i, i + 50).map(k => store.delete(k)));
+  return old.length;
+}
 /* Gives each new connection the next number, once. The counter only moves if nobody else moved it first. */
 async function visitorNumber(store, ip) {
-  const key = 'u/' + createHash('sha256').update(['u', process.env.GUESTBOOK_INK || 'local', ip].join('|')).digest('hex').slice(0, 20), had = +await store.get(key, { type: 'text' });
+  const code = createHash('sha256').update(['u', process.env.GUESTBOOK_INK || 'local', ip].join('|')).digest('hex').slice(0, 20), [key, ...older] = [...monthsBack(KEEP).map(m => `n/${m}/${code}`), `u/${code}`], had = +await store.get(key, { type: 'text' });
   if (had) return had;
+  for (const k of older) { const n = +await store.get(k, { type: 'text' }); if (n) { await store.set(key, String(n)); await store.delete(k); return n; } }
   if (!(await store.set(key, '0', { onlyIfNew: true })).modified) return 0;
   for (let i = 0; i < 12; i++) {
     const now = await store.getWithMetadata('unique', { type: 'text' }), n = (+now?.data || 0) + 1;
@@ -79,8 +90,7 @@ export async function publicCount(store) {
   const [today, yesterday] = daysBack(2);
   if (await store.get('rolled', { type: 'text' }) !== today) {
     await store.set('rolled', today); await summary(store, 14);
-    // Once a day, compare the running number with the real list of connections, in case two people arrived at the same instant.
-    const real = (await store.list({ prefix: 'u/' })).blobs.length; if (real > (+await store.get('unique', { type: 'text' }) || 0)) await store.set('unique', String(real));
+    await forgetOld(store);
   }
   const now = minute(), minutes = Array.from({ length: 5 }, (_, i) => now - i);
   const [a, b, total, unique, ...live] = await Promise.all([countDay(store, today), countDay(store, yesterday), store.get('total', { type: 'json' }), store.get('unique', { type: 'text' }), ...minutes.map(m => store.list({ prefix: `l/${m}/` }))]);

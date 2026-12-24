@@ -1,4 +1,4 @@
-/* The 16 films. To add one: copy an entry, give it a new id, and tune its numbers.
+/* The 20 films. To add one: copy an entry, give it a new id, and tune its numbers.
    Times run 0-20 and stretch with the chosen length.
    mode  how letters arrive (see the shader in engine.js)      leave  how they go: 0 swarm into the name, 1 wind, 2 fall, 3 stay, 4 rush past, 5 spiral out, 6 switch off
    form  when the face builds      go  when it leaves          caps   when each of the four lines shows
@@ -19,7 +19,11 @@ const FILMS=[
 {id:'split',name:'Split Screen',line:'Fast strips slam into place',cat:'Bold',grade:'silver',mode:15,leave:4,type:'caps',form:[2.4,4.6],go:[16,17.4],caps:[[.2,2.3],[4.9,7.7],[8.6,11.4],[12.2,15.4]],cam:'hand',bg:[.018,.018,.020],title:16.9,snd:'drums',hits:[2.5,4.7,8.6,12.2,16.9]},
 {id:'tunnel',name:'Time Tunnel',line:'Fly through your story to meet yourself',cat:'Tech',grade:'violet',mode:8,leave:4,type:'sans',form:[5.6,9.6],go:[15.8,17.6],caps:[[.5,3.6],[4.2,7.4],[9.4,12.2],[12.8,15.5]],cam:'push',bg:[.020,.006,.045],title:17,snd:'pulse',hits:[9,17]},
 {id:'stars',name:'Night Sky',line:'Scattered stars gather into one face',cat:'Love',grade:'cold',mode:4,leave:0,type:'serif',form:[5,10.4],caps:[[.6,3.8],[4.6,7.8],[9.6,12.4],[13,15.6]],cam:'crane',bg:[.006,.010,.034],title:17.75,snd:'space',hits:[9.8,18]},
-{id:'scan',name:'Face Scan',line:'A line of light prints you into being',cat:'Bold',grade:'teal',mode:12,leave:6,type:'mono',form:[2.8,8.6],go:[16,17.4],caps:[[.3,2.9],[4,7.4],[9,12],[12.6,15.6]],cam:'orbit',bg:[0,.018,.022],title:17,snd:'pulse',hits:[2.8,8.7,17]}
+{id:'scan',name:'Face Scan',line:'A line of light prints you into being',cat:'Bold',grade:'teal',mode:12,leave:6,type:'mono',form:[2.8,8.6],go:[16,17.4],caps:[[.3,2.9],[4,7.4],[9,12],[12.6,15.6]],cam:'orbit',bg:[0,.018,.022],title:17,snd:'pulse',hits:[2.8,8.7,17]},
+{id:'fireworks',name:'Fireworks',line:'The whole sky celebrates you',cat:'Epic',grade:'warm',mode:17,leave:2,type:'caps',form:[5.4,9.2],go:[15.8,18],caps:[[.3,2.9],[3.7,6.8],[8.9,11.9],[12.5,15.5]],cam:'push',bg:[.030,.010,.030],title:17.1,snd:'drums',hits:[1.6,5.4,8.6,17.1]},
+{id:'city',name:'City Lights',line:'A skyline of words wakes up as you',cat:'Bold',grade:'cold',mode:18,leave:1,type:'sans',form:[5.4,10],go:[15.6,18.4],caps:[[.5,3.6],[4.3,7.4],[9.4,12.2],[12.8,15.4]],cam:'crane',bg:[.030,.014,.040],title:17,snd:'pulse',hits:[9.3,17]},
+{id:'butterfly',name:'Butterfly',line:'Wings open, and there you are',cat:'Love',grade:'violet',mode:19,leave:5,type:'serif',form:[5.2,10],go:[15.7,18],caps:[[.6,3.8],[4.5,7.6],[9.4,12.4],[12.9,15.5]],cam:'sway',bg:[.032,.010,.046],title:17.3,snd:'warm',hits:[9.2,17.4]},
+{id:'helix',name:'Helix',line:'The code you are made of',cat:'Tech',grade:'teal',mode:16,leave:4,type:'mono',form:[4.8,9.6],go:[15.8,17.6],caps:[[.4,3.3],[4.1,7.3],[9.2,12.1],[12.7,15.5]],cam:'orbit',bg:[.002,.020,.030],title:17,snd:'space',hits:[9,17]}
 ];
 let film=FILMS[0];
 const filmById=id=>FILMS.find(f=>f.id===id);
@@ -61,11 +65,11 @@ function scenePass(t,gain,j=0,taps=8){const s=state(t),u=scene.u,q=B.q,l=Math.hy
 
 /* Draw one finished frame at `sec` seconds. sub > 1 adds motion blur for export. */
 function draw(sec,sub=1,shutter=0){
-  const k=20/+S.len,t=sec*k,q=B.q,s=state(t);gl.bindVertexArray(vao);gl.bindFramebuffer(gl.FRAMEBUFFER,FB.s.f);gl.viewport(0,0,FB.s.w,FB.s.h);gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT);
+  turn(sec);const k=rate(),[,t]=where(sec),q=B.q,s=state(t);gl.bindVertexArray(vao);gl.bindFramebuffer(gl.FRAMEBUFFER,FB.s.f);gl.viewport(0,0,FB.s.w,FB.s.h);gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT);
   if(film.mode||t>2.2){gl.useProgram(scene.p);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,atlas);gl.uniform1i(scene.u.tx,0);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);for(let i=0;i<sub;i++)scenePass(t+(sub>1?((i+.5)/sub-.5)*shutter*k:0),1/sub,i,sub>1?4:8);gl.disable(gl.BLEND)}
   const pass=(from,to,dx,dy)=>{gl.bindFramebuffer(gl.FRAMEBUFFER,to.f);gl.viewport(0,0,to.w,to.h);gl.bindTexture(gl.TEXTURE_2D,from.t);gl.uniform2f(blurP.u.d,dx,dy);gl.drawArrays(gl.TRIANGLES,0,3)};
   gl.useProgram(blurP.p);gl.activeTexture(gl.TEXTURE0);gl.uniform1i(blurP.u.tx,0);const {s:A,a,b,c,e}=FB;pass(A,a,1/a.w/2,0);pass(a,b,0,1/a.h);pass(b,a,1/a.w,0);pass(a,c,1/c.w,0);pass(c,e,0,1/c.h);pass(e,c,1/c.w,0);pass(c,e,0,1/c.h);
   const u=comp.u;gl.useProgram(comp.p);gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,gc.width,gc.height);[[A,'a'],[a,'b1'],[e,'b2']].forEach(([x,n],i)=>{gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,x.t);gl.uniform1i(u[n],i)});gl.activeTexture(gl.TEXTURE0);
   gl.uniform2f(u.res,gc.width,gc.height);gl.uniform1f(u.seed,Math.floor(sec*24)%97);gl.uniform1f(u.fade,1);gl.uniform1f(u.ca,s.ca);gl.uniform1f(u.paper,film.paper||0);gl.uniform3f(u.bg,...(film.bg||[0,0,0]));gl.uniform3f(u.tone,...(GR[S.grade]||[.9,.95,1.1]));gl.drawArrays(gl.TRIANGLES,0,3);
   g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.drawImage(gc,0,0);g.setTransform(q,0,0,q,0,0);if(s.fade<1){g.globalAlpha=1-s.fade;g.fillStyle=film.paper?'#efe7da':'#08090a';g.fillRect(0,0,B.W,B.H);g.globalAlpha=1}
-  captions(t,s)}
+  captions(t,s);dissolve(t,sec)}

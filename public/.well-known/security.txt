@@ -1,0 +1,5 @@
+Contact: https://www.linkedin.com/in/tausif222
+Expires: 2027-12-24T00:00:00.000Z
+Preferred-Languages: en
+Policy: https://github.com/tausifaman222/asciistory/blob/main/SECURITY.md
+Canonical: https://asciistory.netlify.app/.well-known/security.txt
