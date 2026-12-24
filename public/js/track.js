@@ -9,4 +9,4 @@ let myNumber=Promise.resolve(0);
 if(TRACK){const r=(()=>{try{return document.referrer?new URL(document.referrer).hostname:''}catch{return''}})(),src=(new URLSearchParams(location.search).get('from')||(r===location.hostname?'':r)).slice(0,60);
   /* Wait until the page has really been on screen for a moment. Drive-by bots never get this far. */
   const looked=new Promise(ok=>{const go=()=>{if(document.visibilityState==='visible'){document.removeEventListener('visibilitychange',go);setTimeout(ok,1000)}};document.addEventListener('visibilitychange',go);go()});
-  myNumber=looked.then(()=>fetch('/api/hit',{method:'POST',body:JSON.stringify({e:'visit',film:'',src})})).then(r=>r.status===200?r.json():{n:0}).then(j=>+j.n||0).catch(()=>0);let beats=0;setInterval(()=>{if(document.visibilityState==='visible'&&beats++<30)track('live')},60000)}
+  myNumber=looked.then(()=>fetch('/api/hit',{method:'POST',body:JSON.stringify({e:'visit',film:'',src})})).then(r=>r.status===200?r.json():{n:0}).then(j=>+j.n||0).catch(()=>0);let beats=0;setInterval(()=>{if(document.visibilityState==='visible'&&beats++<15)track('live')},150000)}

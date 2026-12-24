@@ -46,7 +46,7 @@ async function visitorNumber(store, ip) {
   if (had) return had;
   for (const k of older) { const n = +await store.get(k, { type: 'text' }); if (n) { await store.set(key, String(n)); await store.delete(k); return n; } }
   if (!(await store.set(key, '0', { onlyIfNew: true })).modified) return 0;
-  for (let i = 0; i < 12; i++) {
+  for (let i = 0; i < 6; i++) {
     const now = await store.getWithMetadata('unique', { type: 'text' }), n = (+now?.data || 0) + 1;
     const r = await store.set('unique', String(n), now ? { onlyIfMatch: now.etag } : { onlyIfNew: true });
     if (r.modified) { await store.set(key, String(n)); return n; }
@@ -86,14 +86,17 @@ export async function summary(store, days = 14) {
 }
 
 /* The three friendly numbers on the homepage. Finished days come from the saved total; only the last two days are counted. */
-export async function publicCount(store) {
+export async function publicCount(store, past = {}) {
   const [today, yesterday] = daysBack(2);
   if (await store.get('rolled', { type: 'text' }) !== today) {
     await store.set('rolled', today); await summary(store, 14);
     await forgetOld(store);
   }
   const now = minute(), minutes = Array.from({ length: 5 }, (_, i) => now - i);
-  const [a, b, total, unique, ...live] = await Promise.all([countDay(store, today), countDay(store, yesterday), store.get('total', { type: 'json' }), store.get('unique', { type: 'text' }), ...minutes.map(m => store.list({ prefix: `l/${m}/` }))]);
+  // Yesterday changes no more, so a busy server keeps it for ten minutes instead of counting it again.
+  if (past.day !== yesterday || Date.now() - past.at > 6e5) Object.assign(past, await countDay(store, yesterday), { day: yesterday, at: Date.now() });
+  const b = past, [a, total, unique, ...live] = await Promise.all([countDay(store, today), store.get('total', { type: 'json' }), store.get('unique', { type: 'text' }), ...minutes.map(m => store.list({ prefix: `l/${m}/` }))]);
+  const block = clock().slice(0, 3); past.now = { visits: a.out.visitors, photos: a.out.events.photo || 0, countries: a.out.countries, bots: new Set((await store.list({ prefix: `b/${today}/${block}` })).blobs.map(x => x.key.split('~')[1])).size };
   const saved = await store.get(`sum/${yesterday}`, { type: 'json' });
   return { online: new Set(live.flatMap(l => l.blobs.map(x => x.key.split('/')[2]))).size, today: a.out.visitors, unique: +unique || 0, films: (total?.films || 0) + (a.out.events.done || 0) + (saved ? 0 : b.out.events.done || 0) };
 }

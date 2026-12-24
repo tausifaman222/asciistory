@@ -57,14 +57,19 @@ It gives 300 credits a month, and the site pauses when they run out. A live depl
 No outside tool and no cost. In order:
 
 1. **Netlify** stops large network attacks by itself, on every plan.
-2. **Whole site limit** (`netlify.toml`): 600 files a minute per address.
-3. **Counter limit** (`netlify/functions/api.mjs`): 60 requests a minute per address. The free plan allows two such rules, and these are the two.
+2. **Whole site limit** (`netlify.toml`): 2,400 files a minute per address. Anyone over it sees `busy.html`, which tries again by itself.
+3. **Counter limit** (`netlify/functions/api.mjs`): 240 requests a minute per address. The free plan allows two such rules, and these are the two.
 4. **Bouncer** (`netlify/guard.mjs`): only real browsers on our own page are counted, and one server copy stops writing after 600 events a minute.
 5. **Nothing heavy to steal**: the 4 MB face finder is not on Netlify at all, pages load one script file, and `robots.txt` asks crawlers to skip the rest.
-6. **Hourly check** (`.github/workflows/watch.yml`): if the site is down, the run fails and GitHub emails you. It also uses ntfy when that is set up.
+6. **Alarms** (`netlify/alarm.mjs`, `.github/workflows/watch.yml`, `scan.yml`): ntfy messages for spikes, bot waves, floods, key guessing, downtime and tampering, and a weekly security scan. Setup and what to do: `docs/INCIDENTS.md`.
 
 Under attack: Netlify, Project configuration, Access & security, Firewall traffic rules, block the address or country. It needs no deploy. Turned-away bots are shown in the control room.
 The limit of all this: a big attack from thousands of addresses can still use up the monthly credits. Netlify then pauses the site until the next month; it does not send a bill.
+
+## Many people at once
+
+Films are made on each visitor's own device, so a thousand visitors bring a thousand computers with them. Netlify's worldwide network hands out the files and starts more copies of the counter by itself, so there is nothing to balance here.
+If a file does not arrive, the page says so and tries again after a random wait. If counting fails, the pill hides and nothing else changes. Above 150 people at once, previews stay still and pages ask for the count less often.
 
 ## When something breaks
 

@@ -12,7 +12,7 @@ Please tell me privately on [LinkedIn](https://www.linkedin.com/in/tausif222) be
 | Injected or changed code | A content policy lists every script that may run. The two CDN packages are pinned to a version and checked by fingerprint |
 | Page shown inside another site | Refused (`frame-ancestors 'none'`, `X-Frame-Options`) |
 | Tampered browser storage | Every saved value is checked before use, and text is only ever shown as text |
-| Fake counts and bots | Same-site check, browser check, 60 requests a minute per address, 400 characters per request |
+| Fake counts and bots | Same-site check, browser check, 240 requests a minute per address, 400 characters per request |
 | Guessing the stats key | Constant-time comparison and the same rate limit |
 | Weak links in the supply chain | `npm audit` and signature check on every change, Dependabot, GitHub Actions pinned to exact commits, read-only workflow rights |
 | Storing too much | See the table in `PRIVACY.md`. No IP address is stored |

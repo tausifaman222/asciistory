@@ -105,3 +105,5 @@ footer{padding-bottom:70px}
 .making #pill{top:8px;bottom:auto;left:auto;right:12px;padding:0 13px;background:#1a1918}.making #pill b,.making #pill .w{display:none}.making #pillbox{top:56px;bottom:auto;left:auto;right:12px}}
 @media(min-width:861px) and (max-width:1640px){.making #pill{left:14px;padding:0 13px}.making #pill b,.making #pill .w{display:none}.making #pillbox{left:14px}}
 @media(min-width:861px){.hero .say{padding-bottom:44px}}
+
+#inapp{position:fixed;z-index:40;left:12px;right:12px;bottom:12px;max-width:520px;margin:auto;padding:20px;border-radius:22px;background:#f6f3ee;color:#121110;box-shadow:0 18px 60px #000c}#inapp[hidden]{display:none}#inapp p{color:#3a3733;margin:0 0 14px;font-size:17px;line-height:1.4}#inapp b{color:#121110;display:block;font-size:20px;line-height:1.25;margin-bottom:4px}#inapp div{display:flex;flex-wrap:wrap;gap:8px}#inapp .big{flex:1 1 100%;margin:0;position:static;display:flex;align-items:center;justify-content:center;text-decoration:none}#inapp .big[hidden]{display:none}#inapp .alt{flex:1;margin:0;width:auto;background:#121110;color:#f6f3ee}#inapp .ghost{color:#121110;width:auto}

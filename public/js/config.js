@@ -12,6 +12,9 @@ const SITE={
    use up the hosting by downloading them again and again. */
 const LOCAL=/claude|localhost|127\.0/.test(location.hostname)||!location.hostname;
 const CDN='https://cdn.jsdelivr.net/npm/',SPARE='https://unpkg.com/';
+/* The app this page is shown in, when it is not a real browser. */
+const INAPP=[['Instagram',/Instagram/],['Threads',/Barcelona/],['Facebook',/FBAN|FBAV|FB_IAB/],['LinkedIn',/LinkedInApp/],['Snapchat',/Snapchat/],['TikTok',/TikTok|musical_ly|BytedanceWebview/]].find(a=>a[1].test(navigator.userAgent))?.[0]||'';
+let crowded=false;                                     // set by live.js when very many people are here at once
 /* Fingerprints of the two CDN scripts. The browser refuses a file that was changed. */
 const SRI={'human.js':'sha384-vASLsXJSh9FIgw41jM2fwBSF2MoEPlegwV4SO9G3NeyRMcWf7XjSdYvU6MlwOfQl','mp4-muxer.js':'sha384-wr0AQH9RBAKio/g7bHM5245MBCU5B/b0Y9u42cTxRYQQJXKEijZvWEJKL9JG26hs'};
 const HEAVY={
