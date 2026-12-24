@@ -26,19 +26,17 @@ export function inspect(html, headers, js, name) {
 const look = async () => { const t = Date.now(); try { const r = await get(), html = await r.text(), ms = Date.now() - t; if (!r.ok || /Site not available/i.test(html)) return { down: /Site not available/i.test(html) ? 'is paused by Netlify, most likely because the monthly credits are used up' : `answered ${r.status}` }; if (/data-busy/.test(html)) return { down: 'is showing the crowded page' }; return { html, ms, headers: r.headers }; } catch (e) { return { down: `did not answer (${e.message})` }; } };
 
 /* Says what is wrong with the alert setup, without ever printing the topic itself. */
-const GUESSABLE = 'NTFY_TOPIC is easy to guess, so strangers could read alerts or post fake ones.';
 export function setup(topic = '', key = '') {
-  const bad = [], tail = topic.split('-').slice(1).join('');
+  const bad = [];
   if (!topic) bad.push('NTFY_TOPIC is missing. Add it under Settings, Secrets and variables, Actions, Secrets tab, Repository secrets. An environment or a variable does not work.');
   else if (!/^[\w-]{6,64}$/.test(topic)) bad.push('NTFY_TOPIC may only have letters, numbers, - and _, up to 64 of them. Enter the name only, not a link.');
-  else if (tail.length < 16 || new Set(tail).size < 8) bad.push(GUESSABLE + ' Use asciistorymonitoring- followed by at least 16 random letters and numbers.');
   if (!key) bad.push('GUESTBOOK_INK is missing from the repository secrets. Without it alerts are not signed, so the same one repeats every 15 minutes.');
   return bad;
 }
 async function main() {
-  const wrong = setup(NTFY_TOPIC, SIGNING_KEY); for (const w of wrong) console.log(`::${TEST === 'true' && !w.startsWith(GUESSABLE) ? 'error' : 'warning'} title=Alert setup::${w}`);
-  // A guessable name is the owner's choice. It is pointed out, but alerts still go out.
-  if (TEST === 'true' && wrong.some(w => !w.startsWith(GUESSABLE))) { process.exitCode = 1; return; }
+  const wrong = setup(NTFY_TOPIC, SIGNING_KEY); for (const w of wrong) console.log(`::${TEST === 'true' ? 'error' : 'warning'} title=Alert setup::${w}`);
+  if (TEST === 'true' && wrong.length) { process.exitCode = 1; return; }
+  if (TEST === 'true') console.log(`The channel name saved in GitHub has ${NTFY_TOPIC.length} characters. If no alert arrives, compare it with the name on your phone: small and capital letters count.`);
   if (TEST === 'true') return send('Test alert', 'If you can read this on your phone, alerts work.', 3, ['white_check_mark']);
   let s = await look(); if (s.down) { await new Promise(r => setTimeout(r, 30000)); s = await look(); }
   const said = await lately(), DOWN = 'ASCII Story is down', BACK = 'ASCII Story is back', last = said.filter(t => t === DOWN || t === BACK).at(-1);

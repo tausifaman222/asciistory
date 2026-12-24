@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Site | https://asciistory.netlify.app |
-| Date | 24 December 2026 |
+| Date | 24 December 2026, extended the same day |
 | Type | Self-assessment, with source code access. Run by Claude (an AI model) for the owner |
 | Status | **Not an independent audit and not a certificate.** If a client or law asks for a VAPT certificate, a certified tester (in India, a CERT-In empanelled auditor) has to do that |
 | Repeat it | `npm run build && npm test` |
@@ -28,6 +28,7 @@ Not tested: Netlify, GitHub, jsDelivr and unpkg themselves, a real flood against
 
 | 8 | Medium | Visitors who share one address, common on Indian mobile networks, could be blocked together by the flood limit during a spike | Limit raised, and a page that explains and retries by itself |
 | 9 | Low | The downtime guard trusted any message on the alert topic when deciding to stay quiet, so a forged one could have silenced it (found in review, never released) | Its messages are signed and time-bound |
+| 10 | Medium | The control room kept the master key in the browser with no way to log out, so anyone using that computer later could open it | Real sessions: the key is never stored, log out works on the server, 30 idle minutes or 8 hours at most, and log out everywhere |
 
 No critical or high findings. No secrets were found in the files or in the Git history with a pattern search.
 
@@ -41,15 +42,15 @@ No critical or high findings. No secrets were found in the files or in the Git h
 | A04 Insecure design | What is collected and for how long | Photos never leave the device. Findings 2 and 6 |
 | A05 Misconfiguration | Headers, content policy, framing, error messages | Findings 1, 3 and 7. No error details are shown |
 | A06 Outdated components | `npm audit` | 0 known vulnerabilities on the test date |
-| A07 Authentication | One secret key for the control room | Rate limited. See the first remaining risk |
+| A07 Authentication | Wrong, changed, copied and expired sessions; log out; two tabs; cross-site sign-in and sign-out | Refused. Finding 10 |
 | A08 Integrity | CDN files, GitHub Actions, dependency lock file | Fingerprints and exact versions |
 | A09 Logging and monitoring | Blocked bots, hourly check that the site is up | Present |
 | A10 Server-side request forgery | The function fetches no addresses given by a visitor | Not applicable |
 
 ## Remaining risks, accepted by design
 
-- The control room has one shared key and no second factor. Use a long random key, and change it if it may have leaked. Changing it also gives returning visitors new numbers.
-- The key is kept in the owner's browser after signing in. Do not open the control room on a shared computer.
+- The control room has one shared key and no second factor. Use a long random key, and change it if it may have leaked. Changing it signs everyone out and gives returning visitors new numbers.
+- The alert channel has no password. Anyone who knows its name can read alerts and post fake ones. Alerts hold totals only.
 - A large flood from many addresses can use up the monthly hosting credits and pause the site.
 - Inline styles are allowed by the content policy. They cannot run code.
 - jsDelivr and unpkg see a visitor's IP address when the face finder or the video maker loads. If a CDN changed the face model files, faces could be found badly, but no code could run.

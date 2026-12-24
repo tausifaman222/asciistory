@@ -14,6 +14,7 @@ Please tell me privately on [LinkedIn](https://www.linkedin.com/in/tausif222) be
 | Tampered browser storage | Every saved value is checked before use, and text is only ever shown as text |
 | Fake counts and bots | Same-site check, browser check, 240 requests a minute per address, 400 characters per request |
 | Guessing the stats key | Constant-time comparison and the same rate limit |
+| Someone using the owner's browser later | The key is never stored. A session cookie that scripts cannot read, ended on the server by Log out, after 30 idle minutes or after 8 hours |
 | Weak links in the supply chain | `npm audit` and signature check on every change, Dependabot, GitHub Actions pinned to exact commits, read-only workflow rights |
 | Storing too much | See the table in `PRIVACY.md`. No IP address is stored |
 
