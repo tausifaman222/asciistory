@@ -1,9 +1,17 @@
-name: Is the site up?
+name: Guard
 on:
   schedule:
-    - cron: '37 * * * *'
+    - cron: '7,22,37,52 * * * *'
   workflow_dispatch:
+    inputs:
+      test:
+        description: Only send a test alert to my phone
+        type: boolean
+        default: true
 permissions: { contents: read }
+concurrency:
+  group: guard
+  cancel-in-progress: false
 jobs:
   look:
     runs-on: ubuntu-latest
@@ -17,3 +25,5 @@ jobs:
           SITE_URL: ${{ vars.SITE_URL || 'https://asciistory.netlify.app' }}
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
           NTFY_TOKEN: ${{ secrets.NTFY_TOKEN }}
+          SIGNING_KEY: ${{ secrets.GUESTBOOK_INK }}
+          TEST: ${{ inputs.test }}

@@ -12,13 +12,16 @@
   node_bundler = "esbuild"
 
 # Rate limit 1 of the 2 that Netlify's free plan allows: the whole site.
-# One address may ask for 600 files a minute. A normal visit needs about 50. The rest get "429 Too many requests".
+# One address may ask for 2,400 files a minute. A visit needs about 40, and in India thousands of phones can share one address.
+# Anyone over it sees busy.html, which tries again by itself.
 [[redirects]]
   from = "/*"
   to = "/:splat"
   status = 200
   [redirects.rate_limit]
-    window_limit = 600
+    action = "rewrite"
+    to = "/busy.html"
+    window_limit = 12
     window_size = 60
     aggregate_by = ["ip", "domain"]
 
@@ -52,6 +55,12 @@
   for = "/clips/*"
   [headers.values]
     Cache-Control = "public, max-age=2592000"
+
+[[headers]]
+  for = "/busy.html"
+  [headers.values]
+    X-Robots-Tag = "noindex"
+    Cache-Control = "no-store"
 
 [[headers]]
   for = "/stats.html"

@@ -5,8 +5,9 @@ const saver=self.claude?.use?claude.use('downloads').catch(()=>null):Promise.res
 async function save(blob,name){note();track('save',film.id);const d=await saver;
   if(d)try{await d.save({filename:name,data:blob});return note('Saved')}catch(e){return note(e?.code==='declined'?'Not saved. Press save to try again.':'That did not save. Please try again.')}
   if(self.claude)return note('Saving is not available in this view.');
+  if(INAPP){const f=new File([blob],name,{type:'video/mp4'});if(navigator.canShare?.({files:[f]}))try{await navigator.share({files:[f]});return note('If it did not save, open this page in your own browser.')}catch(e){if(e.name==='AbortError')return}inApp(true)}
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),6e4);
-  note(/Instagram|FBAN|FBAV/.test(navigator.userAgent)?'Nothing saved? Open this page in Chrome or Safari from the menu, then save again.':'Check your downloads.')}
+  note(INAPP?'Nothing saved? Open this page in your own browser and make it again there.':'Check your downloads.')}
 let result=null;
 /* Browsers slow timers in background tabs. Messages are not slowed, so films keep rendering while you look elsewhere. */
 const breathe=(()=>{const c=new MessageChannel(),q=[];c.port1.onmessage=()=>q.shift()?.();return()=>new Promise(r=>{q.push(r);c.port2.postMessage(0)})})();

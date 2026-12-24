@@ -26,6 +26,9 @@ Not tested: Netlify, GitHub, jsDelivr and unpkg themselves, a real flood against
 | 6 | Low | A very large picture could freeze the visitor's own tab | Pictures over 40 MB are refused |
 | 7 | Info | No `X-Frame-Options`, `Cross-Origin-Opener-Policy` or `security.txt` | Added |
 
+| 8 | Medium | Visitors who share one address, common on Indian mobile networks, could be blocked together by the flood limit during a spike | Limit raised, and a page that explains and retries by itself |
+| 9 | Low | The downtime guard trusted any message on the alert topic when deciding to stay quiet, so a forged one could have silenced it (found in review, never released) | Its messages are signed and time-bound |
+
 No critical or high findings. No secrets were found in the files or in the Git history with a pattern search.
 
 ## Tests, by OWASP Top 10 (2021)

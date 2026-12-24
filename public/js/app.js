@@ -1,7 +1,7 @@
 /* ---------- settings kept in this browser ---------- */
 const GLOB=['name','role','words','cut','cols','exp','con','light','fps','snd','credit'],LN=['l1','l2','l3','l4'],KEY='asciistory-3',S={px:0,py:0,len:20,grade:'natural',film:'novel',tpl:'journey'};
 const TINTS=[['natural','Natural','#e9b594'],['silver','Silver','#dfe3ea'],['warm','Golden','#ffbf73'],['cold','Moonlight','#8fbcff'],['rose','Rose','#ff92ab'],['violet','Violet','#c5a1ff'],['teal','Teal','#67eadf'],['code','Terminal','#58f48c']];
-const card=(f,tag='button')=>`<${tag} class="card" data-film="${f.id}" ${tag==='button'?'aria-pressed="false"':''}><video muted loop playsinline preload="none" poster="clips/${f.id}.jpg" data-src="clips/${f.id}.mp4" aria-hidden="true"></video><b>${f.name}</b><span>${f.line}</span></${tag}>`;
+const card=(f,tag='button')=>`<${tag} class="card" data-film="${f.id}" ${tag==='button'?'aria-pressed="false"':''}><video muted loop playsinline preload="none" data-poster="clips/${f.id}.jpg" data-src="clips/${f.id}.mp4" aria-hidden="true"></video><b>${f.name}</b><span>${f.line}</span></${tag}>`;
 $('films').innerHTML=FILMS.map(f=>card(f)).join('');$('gallery').innerHTML=FILMS.map(f=>card(f)).join('');
 $('tints').innerHTML=TINTS.map(([k,n,c])=>`<label title="${n}"><input type="radio" name="grade" value="${k}" aria-label="${n}"><i style="background:${c}"></i></label>`).join('');
 $('tpl').innerHTML=Object.entries(TPL).map(([k,v])=>`<button data-t="${k}" aria-pressed="false">${v[0]}</button>`).join('');
@@ -57,8 +57,9 @@ const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 
 /* clips load and play only while they are on screen, to stay light on data */
 const SMALL=document.createElement('video').canPlayType('video/mp4; codecs="av01.0.04M.08"')==='probably',THRIFTY=navigator.connection?.saveData||/2g/.test(navigator.connection?.effectiveType||'');
-const seen=new IntersectionObserver(l=>l.forEach(({target:v,isIntersecting:on})=>{if(on&&!calm&&!THRIFTY){if(!v.src){v.src=SMALL?v.dataset.src.replace('.mp4','.av1.mp4'):v.dataset.src;v.onerror=()=>{if(/av1/.test(v.src)){v.src=v.dataset.src;v.play().catch(()=>{})}}}v.play().catch(()=>{})}else v.pause()}),{rootMargin:'60px'});
-function watch(){document.querySelectorAll('video[data-src]').forEach(v=>seen.observe(v))}
+const seen=new IntersectionObserver(l=>l.forEach(({target:v,isIntersecting:on})=>{if(on&&v.dataset.poster){v.poster=v.dataset.poster;delete v.dataset.poster}if(on&&!calm&&!THRIFTY&&!crowded&&!('still' in v.dataset)){if(!v.src){v.src=SMALL?v.dataset.src.replace('.mp4','.av1.mp4'):v.dataset.src;v.onerror=()=>{if(/av1/.test(v.src)){v.src=v.dataset.src;v.play().catch(()=>{})}}}v.play().catch(()=>{})}else v.pause()}),{rootMargin:'60px'});
+/* On a phone only the first few clips of the wall and the gallery move. The rest are pictures, which saves about a third of the data. */
+function watch(){if(innerWidth<760)[['.wall video',3],['#gallery video',6]].forEach(([q,n])=>[...document.querySelectorAll(q)].slice(n).forEach(v=>v.dataset.still=''));document.querySelectorAll('video[data-src]').forEach(v=>seen.observe(v))}
 
 /* ---------- photo ---------- */
 let pid=0,aimed=0;                                     // aimed: the scene the next chosen photo is for
@@ -139,6 +140,13 @@ cv.addEventListener('pointermove',e=>{if(!drag)return;const k=B.W/cv.getBounding
   gc.addEventListener('webglcontextlost',e=>{e.preventDefault();lost=true;if(exporting)exporting.stop=true;oops('Your device paused the graphics.','This can happen when it is busy. Your words are safe and the film will come back.','Got it')});
   gc.addEventListener('webglcontextrestored',()=>{try{FB=null;gc.width=gc.height=1;initGL();lost=false;resize(pq);build();stale=1;$('oops').hidden=true}catch{oops('The film engine stopped.','Reload the page to carry on. Your words are saved.')}});
   $('oops').hidden=!document.body.hasAttribute('data-backup');self.MOW={ready:true,FILMS,frame(id,t){setPlay(false);SC[cur].film=id;whole=false;apply(cur);build();draw(at(t));return cv}}})();
+
+/* ---------- inside Instagram, LinkedIn and other apps ----------
+   Their built-in browsers often cannot save a video, so say it before someone puts work into a film. */
+function inApp(late){if(!INAPP)return;const droid=/Android/i.test(navigator.userAgent),from=(new URLSearchParams(location.search).get('from')||INAPP).toLowerCase().replace(/[^a-z0-9.-]/g,'').slice(0,40),url=SITE.url()+'?from='+from;$('inappt').textContent=late?'Your film is ready, but it may not save here.':`You are inside ${INAPP}.`;
+  $('inappm').textContent=droid?'Films often cannot be saved in this window. Your own browser works.':'Films often cannot be saved in this window. Tap the three dots at the top and choose to open it in your browser.';
+  $('inappgo').hidden=!droid;$('inappgo').href=`intent://${url.replace(/^https?:\/\//,'')}#Intent;scheme=https;action=android.intent.action.VIEW;end`;$('inapp').hidden=false}
+$('inappstay').onclick=()=>$('inapp').hidden=true;$('inappcopy').onclick=async()=>{$('inappcopy').textContent=await copy(SITE.url()||location.href)?'Link copied. Paste it in your browser.':'Copy failed'};inApp();
 
 /* ---------- clearing everything ---------- */
 document.querySelectorAll('[data-forget]').forEach(b=>b.onclick=async()=>{try{for(const k of Object.keys(localStorage))if(/^(asciistory|mow)/.test(k))localStorage.removeItem(k);for(const k of await caches.keys())await caches.delete(k);for(const r of await navigator.serviceWorker?.getRegistrations?.()||[])await r.unregister()}catch{}b.textContent='Done. This browser has forgotten everything.';b.disabled=true;if(SC.some(c=>c.photo))await clearFilm();fresh();show_();read();apply(on);stale=3});

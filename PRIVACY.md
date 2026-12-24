@@ -27,7 +27,7 @@ I count so that I know whether anyone likes this, and to spot attacks on the sit
 
 ## Companies that help run the site
 
-Netlify hosts the site, and jsDelivr (with unpkg as a spare) delivers the face finder files. Like any web host, they see your IP address when your browser asks them for a file, their servers may be in other countries, and they have their own privacy policies. They do not receive your photo or your words.
+Netlify hosts the site, and jsDelivr (with unpkg as a spare) delivers the face finder files. Like any web host, they see your IP address when your browser asks them for a file, their servers may be in other countries, and they have their own privacy policies. They do not receive your photo or your words. If the site is attacked or very busy, an alert with totals only, such as how many people are here, is sent to my phone through ntfy.
 
 ## Your choices
 
