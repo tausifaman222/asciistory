@@ -19,7 +19,7 @@ Your photo is never uploaded. Finding your face, drawing the film and making the
 
 ## What is not collected
 
-No accounts, no email addresses, no cookies, no ads, no trackers from other companies and no artificial intelligence service. Nothing is sold or shared. Requests that look like bots are turned away and only counted. Counting is off if your browser sends Do Not Track or Global Privacy Control.
+No accounts, no email addresses, no cookies for visitors, no ads, no trackers from other companies and no artificial intelligence service. The only cookie on this site signs me in to my own statistics page. Nothing is sold or shared. Requests that look like bots are turned away and only counted. Counting is off if your browser sends Do Not Track or Global Privacy Control.
 
 ## Why the counts exist
 

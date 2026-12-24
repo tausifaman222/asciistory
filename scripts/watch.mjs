@@ -27,16 +27,16 @@ const look = async () => { const t = Date.now(); try { const r = await get(), ht
 
 /* Says what is wrong with the alert setup, without ever printing the topic itself. */
 export function setup(topic = '', key = '') {
-  const bad = [], tail = topic.split('-').slice(1).join('');
+  const bad = [];
   if (!topic) bad.push('NTFY_TOPIC is missing. Add it under Settings, Secrets and variables, Actions, Secrets tab, Repository secrets. An environment or a variable does not work.');
   else if (!/^[\w-]{6,64}$/.test(topic)) bad.push('NTFY_TOPIC may only have letters, numbers, - and _, up to 64 of them. Enter the name only, not a link.');
-  else if (tail.length < 16 || new Set(tail).size < 8) bad.push('NTFY_TOPIC is easy to guess. Use asciistorymonitoring- followed by at least 16 random letters and numbers.');
   if (!key) bad.push('GUESTBOOK_INK is missing from the repository secrets. Without it alerts are not signed, so the same one repeats every 15 minutes.');
   return bad;
 }
 async function main() {
   const wrong = setup(NTFY_TOPIC, SIGNING_KEY); for (const w of wrong) console.log(`::${TEST === 'true' ? 'error' : 'warning'} title=Alert setup::${w}`);
   if (TEST === 'true' && wrong.length) { process.exitCode = 1; return; }
+  if (TEST === 'true') console.log(`The channel name saved in GitHub has ${NTFY_TOPIC.length} characters. If no alert arrives, compare it with the name on your phone: small and capital letters count.`);
   if (TEST === 'true') return send('Test alert', 'If you can read this on your phone, alerts work.', 3, ['white_check_mark']);
   let s = await look(); if (s.down) { await new Promise(r => setTimeout(r, 30000)); s = await look(); }
   const said = await lately(), DOWN = 'ASCII Story is down', BACK = 'ASCII Story is back', last = said.filter(t => t === DOWN || t === BACK).at(-1);
