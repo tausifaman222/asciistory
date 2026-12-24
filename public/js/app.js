@@ -130,7 +130,7 @@ cv.addEventListener('pointermove',e=>{if(!drag)return;const k=B.W/cv.getBounding
 /* ---------- start ---------- */
 (async()=>{fresh();recall();show_();read();apply(0);setPlay(false);mark();watch();document.body.classList.add('ready');
   const h=location.hash.slice(1);if(filmById(h.replace('film-','')))useFilm(h.replace('film-',''),true);
-  const broken=m=>{setTimeout(()=>oops('Films cannot play here.',m,'Got it'),0);document.querySelectorAll('[data-pick],[data-try]').forEach(b=>b.disabled=true)};
+  const broken=m=>{setTimeout(()=>oops('Films cannot play here.',m,'Got it'),0);document.querySelectorAll('[data-pick],[data-try],[data-long],[data-use],#gallery .card').forEach(b=>b.disabled=true)};
   if(!gl)return broken('This browser has its graphics turned off or is too old. Please open the page in a recent Chrome, Edge, Safari or Firefox.');
   try{initGL()}catch(e){console.error(e);return broken('The film engine could not start on this device. Please try another browser or phone.')}
   resize(pq);await loadSample();P.id=0;SC[0].P=P;
