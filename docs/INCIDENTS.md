@@ -19,9 +19,9 @@ Netlify, Project configuration, Access & security, Firewall traffic rules. Block
 ## Setting up alerts, once
 
 1. Install the ntfy app and subscribe to `asciistorymonitoring-` followed by at least 16 random letters and numbers that you make up. Subscribing creates the topic. On the free server anyone who knows the name can read it and post to it, so it is a password: never write it in this repository, in an issue or in a screenshot.
-2. GitHub, repository Settings, Secrets and variables, Actions: add `NTFY_TOPIC`.
+2. GitHub, repository Settings, Secrets and variables, Actions, **Secrets** tab, **Repository secrets**: add `NTFY_TOPIC`. Not under Variables and not under an environment: variables are shown in plain text, and the guard does not read either.
 3. Netlify, Project configuration, Environment variables: add the same `NTFY_TOPIC`. It works from the next deploy.
-4. GitHub, Actions, **Guard**, Run workflow with the test box ticked. Your phone should ring.
+4. GitHub, Actions, **Guard**, Run workflow with the test box ticked. Your phone should ring. If the run is red, it says exactly what is missing.
 
 ## Fake alerts
 
